@@ -1,0 +1,150 @@
+"""Differential checks against the pinned scipy development reference.
+
+These tests intentionally import scipy directly. Phase 5 removes scipy from
+the runtime and bundle, but developers retain the exact pin so every local
+replacement continues to be checked against the original implementation.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+
+scipy = pytest.importorskip(
+    "scipy", reason="scipy is an optional developer reference after phase 5"
+)
+from scipy import fft as scipy_fft
+from scipy import signal
+
+from nonvisualaudio.analysis.result import SpectralPeak
+from nonvisualaudio.analysis.spectrum import (
+    MAX_REPORTED_PEAKS,
+    PEAK_FREQ_HIGH_HZ,
+    PEAK_FREQ_LOW_HZ,
+    PEAK_MIN_SEPARATION_OCTAVES,
+    PEAK_PROMINENCE_DB,
+    SpectrumStreamer,
+    _find_peaks_db,
+    _log_frequency_reference,
+    _spectrum_from_psd,
+)
+
+
+SR = 48000
+NPERSEG = 4096
+
+
+def _input(n_samples: int, seed: int = 20260815) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    times = np.arange(n_samples, dtype=np.float64) / SR
+    return (
+        0.35 * np.sin(2.0 * np.pi * 997.0 * times)
+        + 0.05 * rng.standard_normal(n_samples)
+    ).astype(np.float32)
+
+
+def test_production_hann_window_is_bit_exact_to_scipy() -> None:
+    streamer = SpectrumStreamer(SR)
+    reference = signal.get_window("hann", NPERSEG).astype(np.float64)
+
+    assert streamer._window.dtype == reference.dtype
+    assert np.array_equal(streamer._window, reference)
+
+
+def test_production_rfft_psd_is_bit_exact_to_scipy() -> None:
+    samples = _input(NPERSEG)
+    streamer = SpectrumStreamer(SR)
+    streamer.feed(samples)
+
+    window = signal.get_window("hann", NPERSEG).astype(np.float64)
+    transformed = scipy_fft.rfft(samples.astype(np.float64) * window)
+    reference = (transformed * np.conj(transformed)).real
+    reference[1:-1] *= 2.0
+    reference /= float(SR) * float(np.sum(window * window))
+
+    assert streamer._n_segments == 1
+    assert np.array_equal(streamer._psd_sum, reference)
+
+
+def test_short_welch_path_matches_scipy_metrics_exactly() -> None:
+    samples = _input(NPERSEG - 1)
+    streamer = SpectrumStreamer(SR)
+    streamer.feed(samples[:999])
+    streamer.feed(samples[999:])
+
+    samples_f64 = samples.astype(np.float64)
+    freqs, psd = signal.welch(
+        samples_f64,
+        fs=SR,
+        window="hann",
+        nperseg=samples.size,
+        noverlap=samples.size // 2,
+        scaling="density",
+        detrend=False,
+    )
+
+    window = signal.get_window("hann", samples.size).astype(np.float64)
+    transformed = scipy_fft.rfft(samples_f64 * window)
+    reproduced_psd = (transformed * np.conj(transformed)).real
+    reproduced_psd[1:] *= 2.0
+    reproduced_psd /= float(SR) * float(np.sum(window * window))
+    relative_error = np.max(np.abs(reproduced_psd - psd) / np.abs(psd))
+
+    assert relative_error <= 1e-12
+    assert streamer.finalize() == _spectrum_from_psd(freqs, psd)
+
+
+def test_find_peaks_plateau_indices_are_exact() -> None:
+    plateau = np.array([0.0, 1.0, 3.0, 3.0, 3.0, 1.0, 0.0])
+
+    indices, properties = signal.find_peaks(plateau, height=2.0)
+
+    assert np.array_equal(indices, np.array([3], dtype=np.int64))
+    assert np.array_equal(properties["peak_heights"], np.array([3.0]))
+
+
+def test_production_peak_selection_matches_direct_scipy_candidates() -> None:
+    freqs = np.fft.rfftfreq(NPERSEG, d=1.0 / SR)
+    psd = np.full(freqs.shape, 1e-12, dtype=np.float64)
+    for frequency, height in ((375.0, 1.0), (750.0, 0.8), (3000.0, 0.6)):
+        index = int(np.argmin(np.abs(freqs - frequency)))
+        psd[index] = height
+
+    psd_db = 10.0 * np.log10(np.where(psd > 0.0, psd, 1e-20))
+    excess = psd_db - _log_frequency_reference(freqs, psd_db)
+    in_range = (freqs >= PEAK_FREQ_LOW_HZ) & (freqs <= PEAK_FREQ_HIGH_HZ)
+    bin_width = float(freqs[1] - freqs[0])
+    distance = max(
+        2,
+        int(round((PEAK_FREQ_LOW_HZ * (2.0 ** (1.0 / 6.0) - 1.0)) / bin_width)),
+    )
+    indices, _ = signal.find_peaks(
+        excess,
+        height=PEAK_PROMINENCE_DB,
+        distance=distance,
+    )
+    indices = indices[in_range[indices]]
+    ordered = sorted(
+        ((float(freqs[index]), float(excess[index])) for index in indices),
+        key=lambda item: item[1],
+        reverse=True,
+    )
+    separation = 2.0**PEAK_MIN_SEPARATION_OCTAVES
+    kept: list[tuple[float, float]] = []
+    for frequency, prominence in ordered:
+        if all(
+            max(frequency, kept_frequency) / min(frequency, kept_frequency)
+            >= separation
+            for kept_frequency, _ in kept
+        ):
+            kept.append((frequency, prominence))
+        if len(kept) >= MAX_REPORTED_PEAKS:
+            break
+    reference = tuple(
+        SpectralPeak(round(frequency, 1), round(prominence, 2))
+        for frequency, prominence in kept
+    )
+
+    assert _find_peaks_db(freqs, psd) == reference
+    assert reference

@@ -7,6 +7,8 @@ replacement continues to be checked against the original implementation.
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -31,6 +33,7 @@ from nonvisualaudio.analysis.spectrum import (
     _log_frequency_reference,
     _periodic_hann_window,
     _spectrum_from_psd,
+    _welch_psd,
 )
 
 
@@ -47,7 +50,7 @@ def _input(n_samples: int, seed: int = 20260815) -> np.ndarray:
     ).astype(np.float32)
 
 
-@pytest.mark.parametrize("length", (256, 1024, 4096, 8192))
+@pytest.mark.parametrize("length", (1, 2, 256, 1024, 4096, 8192))
 def test_production_hann_window_is_bit_exact_to_scipy(length: int) -> None:
     window = _periodic_hann_window(length)
     reference = signal.get_window("hann", length).astype(np.float64)
@@ -77,6 +80,116 @@ def test_production_rfft_psd_is_bit_exact_to_scipy() -> None:
 
     assert streamer._n_segments == 1
     assert np.array_equal(streamer._psd_sum, reference)
+
+
+@pytest.mark.parametrize("n_samples", (1, 2, NPERSEG - 1, NPERSEG, 6144, 10240))
+def test_local_welch_raw_psd_matches_scipy(n_samples: int) -> None:
+    samples = _input(n_samples).astype(np.float64)
+    nperseg = min(NPERSEG, n_samples)
+    reference_freqs, reference_psd = signal.welch(
+        samples,
+        fs=SR,
+        window="hann",
+        nperseg=nperseg,
+        noverlap=nperseg // 2,
+        scaling="density",
+        detrend=False,
+    )
+
+    freqs, psd = _welch_psd(samples, SR, nperseg)
+
+    assert np.array_equal(freqs, reference_freqs)
+    np.testing.assert_allclose(psd, reference_psd, rtol=1e-12, atol=0.0)
+
+
+@pytest.mark.parametrize("n_samples", (1, 2, NPERSEG - 1, NPERSEG))
+def test_local_welch_silence_matches_scipy(n_samples: int) -> None:
+    samples = np.zeros(n_samples, dtype=np.float64)
+    nperseg = min(NPERSEG, n_samples)
+    reference_freqs, reference_psd = signal.welch(
+        samples,
+        fs=SR,
+        window="hann",
+        nperseg=nperseg,
+        noverlap=nperseg // 2,
+        scaling="density",
+        detrend=False,
+    )
+
+    freqs, psd = _welch_psd(samples, SR, nperseg)
+
+    assert np.array_equal(freqs, reference_freqs)
+    assert np.array_equal(psd, reference_psd)
+
+
+@pytest.mark.parametrize(
+    ("kind", "n_samples"),
+    (
+        ("nan", 3),
+        ("inf", 3),
+        ("negative-inf", 3),
+        ("all-inf", 2),
+        ("all-inf", 4095),
+        ("all-inf", 4096),
+    ),
+)
+def test_local_welch_nonfinite_input_matches_scipy(
+    kind: str, n_samples: int
+) -> None:
+    if kind == "nan":
+        samples = np.array([0.0, np.nan, 0.5], dtype=np.float64)
+    elif kind == "inf":
+        samples = np.array([0.0, np.inf, 0.5], dtype=np.float64)
+    elif kind == "negative-inf":
+        samples = np.array([0.0, -np.inf, 0.5], dtype=np.float64)
+    else:
+        samples = np.full(n_samples, np.inf, dtype=np.float64)
+    with warnings.catch_warnings(record=True) as reference_warnings:
+        warnings.simplefilter("always")
+        reference_freqs, reference_psd = signal.welch(
+            samples,
+            fs=SR,
+            window="hann",
+            nperseg=samples.size,
+            noverlap=samples.size // 2,
+            scaling="density",
+            detrend=False,
+        )
+    with warnings.catch_warnings(record=True) as actual_warnings:
+        warnings.simplefilter("always")
+        freqs, psd = _welch_psd(samples, SR, samples.size)
+
+    assert [str(item.message) for item in actual_warnings] == [
+        str(item.message) for item in reference_warnings
+    ]
+    assert np.array_equal(freqs, reference_freqs)
+    assert np.array_equal(psd, reference_psd, equal_nan=True)
+
+
+def test_local_welch_extreme_finite_input_keeps_overflow_visible() -> None:
+    samples = np.full(NPERSEG, np.finfo(np.float64).max)
+    with warnings.catch_warnings(record=True) as reference_warnings:
+        warnings.simplefilter("always")
+        reference_freqs, reference_psd = signal.welch(
+            samples,
+            fs=SR,
+            window="hann",
+            nperseg=samples.size,
+            noverlap=samples.size // 2,
+            scaling="density",
+            detrend=False,
+        )
+    with warnings.catch_warnings(record=True) as actual_warnings:
+        warnings.simplefilter("always")
+        freqs, psd = _welch_psd(samples, SR, samples.size)
+
+    assert reference_warnings
+    assert actual_warnings
+    assert all(item.category is RuntimeWarning for item in actual_warnings)
+    assert np.array_equal(freqs, reference_freqs)
+    assert psd.shape == reference_psd.shape
+    assert not np.all(np.isfinite(reference_psd))
+    assert not np.all(np.isfinite(psd))
 
 
 def test_short_welch_path_matches_scipy_metrics_exactly() -> None:

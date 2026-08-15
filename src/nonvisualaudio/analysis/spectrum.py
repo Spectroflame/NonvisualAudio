@@ -205,26 +205,10 @@ def compute_spectrum(samples: np.ndarray, sample_rate: int) -> SpectrumMetrics:
     if samples.size == 0 or sample_rate <= 0:
         return _silent_spectrum()
 
-    from scipy import fft as scipy_fft
-    from scipy import signal
-
     nperseg = 4096 if samples.size >= 4096 else samples.size
-    # Welch runs many independent FFTs; pocketfft can parallelise them
-    # across CPU cores when we hand it ``workers=-1`` via the context
-    # manager. For a 9-hour file that is hundreds of thousands of FFTs,
-    # so this is a real speed-up on multi-core machines. The output is
-    # bit-identical to the single-worker run — only the wall time
-    # changes.
-    with scipy_fft.set_workers(-1):
-        freqs, psd = signal.welch(
-            samples.astype(np.float64, copy=False),
-            fs=sample_rate,
-            window="hann",
-            nperseg=nperseg,
-            noverlap=nperseg // 2,
-            scaling="density",
-            detrend=False,
-        )
+    freqs, psd = _welch_psd(
+        samples.astype(np.float64, copy=False), sample_rate, nperseg
+    )
 
     return _spectrum_from_psd(freqs, psd)
 
@@ -234,8 +218,7 @@ def compute_spectrum(samples: np.ndarray, sample_rate: int) -> SpectrumMetrics:
 # --------------------------------------------------------------------------- #
 
 
-# Welch defaults that ``compute_spectrum`` hands to scipy: keep them in
-# one place so the streamer and the batch path can't drift.
+# Welch parameters shared by the batch and streaming paths.
 _STREAMER_NPERSEG = 4096
 _STREAMER_NOVERLAP = _STREAMER_NPERSEG // 2  # 50 % overlap = matches batch
 _STREAMER_HOP = _STREAMER_NPERSEG - _STREAMER_NOVERLAP
@@ -243,6 +226,8 @@ _STREAMER_HOP = _STREAMER_NPERSEG - _STREAMER_NOVERLAP
 
 def _periodic_hann_window(length: int) -> np.ndarray:
     """Return scipy's fftbins=True Hann window bit-for-bit."""
+    if length == 1:
+        return np.ones(1, dtype=np.float64)
     # np.hanning is symmetric, and the shorter 0.5 - 0.5*cos formula
     # rounds differently. Keep scipy's general-cosine construction so
     # replacing get_window does not change the raw PSD.
@@ -251,6 +236,46 @@ def _periodic_hann_window(length: int) -> np.ndarray:
     for harmonic, coefficient in enumerate((0.5, 0.5)):
         window += coefficient * np.cos(harmonic * angles)
     return window[:-1]
+
+
+def _welch_psd(
+    samples: np.ndarray, sample_rate: int, nperseg: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return the one-sided mean Welch PSD used by both spectrum paths."""
+    window = _periodic_hann_window(nperseg)
+    normalizer = float(sample_rate) * float(np.sum(window * window))
+    noverlap = nperseg // 2
+    hop = nperseg - noverlap
+    n_freqs = nperseg // 2 + 1
+    psd_sum = np.zeros(n_freqs, dtype=np.float64)
+    n_segments = 0
+
+    for start in range(0, samples.size - nperseg + 1, hop):
+        segment = samples[start : start + nperseg]
+        windowed = segment * window
+        # NumPy's FFT backend surfaces extra backend-specific warnings for
+        # non-finite inputs that scipy's pocketfft kept internal. Suppress
+        # only that backend call; windowing and power overflow stay visible.
+        with np.errstate(invalid="ignore", over="ignore"):
+            transformed = np.fft.rfft(windowed)
+        if np.all(np.isfinite(segment)):
+            segment_psd = (transformed * np.conj(transformed)).real
+        else:
+            # scipy kept invalid complex-power warnings inside its backend
+            # for non-finite input while returning these same Inf/NaN bins.
+            with np.errstate(invalid="ignore", over="ignore"):
+                segment_psd = (transformed * np.conj(transformed)).real
+        if nperseg % 2:
+            segment_psd[1:] *= 2.0
+        else:
+            segment_psd[1:-1] *= 2.0
+        segment_psd /= normalizer
+        psd_sum += segment_psd
+        n_segments += 1
+
+    psd = psd_sum / n_segments
+    freqs = np.fft.rfftfreq(nperseg, d=1.0 / sample_rate)
+    return freqs, psd
 
 
 def _silent_spectrum() -> SpectrumMetrics:
@@ -302,8 +327,8 @@ class SpectrumStreamer:
     Welch's method is intrinsically a streaming algorithm: the input is
     cut into overlapping windowed segments, each segment's |FFT|² is
     accumulated, and the average PSD comes out at the end. The batch
-    ``compute_spectrum`` above runs scipy.signal.welch on the full mono
-    buffer, which materialises a float64 copy of the whole input
+    ``compute_spectrum`` above runs the local Welch helper on the full
+    mono buffer, which materialises a float64 copy of the whole input
     (~12 GB on a 9-hour mono recording at 48 kHz). This streamer keeps
     only:
 
@@ -312,16 +337,15 @@ class SpectrumStreamer:
         segment boundaries straddling a chunk are reconstructed
         correctly.
 
-    The segmentation pattern is identical to scipy.welch's — segments
-    at offsets 0, hop, 2·hop, … — so the per-segment PSDs are the same
-    as scipy's, and so is the mean across segments. Tests in
-    ``test_spectrum_streamer.py`` pin band energies and peak frequencies
-    to ``compute_spectrum``'s output across a range of feed-chunk sizes.
+    The segmentation pattern is identical to Welch's method — segments
+    at offsets 0, hop, 2·hop, … — and matches the local batch path.
+    Tests pin the raw PSD against the former scipy implementation and
+    the displayed metrics against the immutable analysis corpus.
 
     The sub-segment fallback (input shorter than 4096 samples) mirrors
     the batch path's ``nperseg = samples.size`` branch by calling
-    scipy.welch on the accumulated tail once at finalize time — the
-    buffer is by definition small there, so RAM is not a concern.
+    the local Welch helper on the accumulated tail once at finalize time.
+    The buffer is by definition small there, so RAM is not a concern.
     """
 
     def __init__(self, sample_rate: int) -> None:
@@ -410,11 +434,8 @@ class SpectrumStreamer:
         if self._n_segments == 0:
             # Sub-nperseg input: replicate the batch path exactly.
             # ``compute_spectrum`` uses ``nperseg = samples.size`` and
-            # runs welch on the whole buffer in one shot. The buffer is
+            # runs Welch on the whole buffer in one shot. The buffer is
             # tiny (< 4096 samples) so memory is not a concern.
-            from scipy import fft as scipy_fft
-            from scipy import signal
-
             if not self._sub_segment_chunks:
                 return _silent_spectrum()
             samples = (
@@ -425,16 +446,7 @@ class SpectrumStreamer:
             if samples.size == 0:
                 return _silent_spectrum()
             nperseg = samples.size
-            with scipy_fft.set_workers(-1):
-                freqs, psd = signal.welch(
-                    samples,
-                    fs=self.sample_rate,
-                    window="hann",
-                    nperseg=nperseg,
-                    noverlap=nperseg // 2,
-                    scaling="density",
-                    detrend=False,
-                )
+            freqs, psd = _welch_psd(samples, self.sample_rate, nperseg)
             return _spectrum_from_psd(freqs, psd)
 
         # Average across all segments seen so far. scipy.welch divides

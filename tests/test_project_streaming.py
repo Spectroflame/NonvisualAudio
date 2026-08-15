@@ -250,6 +250,9 @@ def test_mixed_rate_mono_stereo_project_matches_reference(tmp_path: Path) -> Non
     that for cross-version headroom while staying well inside the 0.1 dB
     the report displays.
     """
+    pytest.importorskip(
+        "scipy", reason="this project-pipeline reference uses scipy resample_poly"
+    )
     # Track A — stereo, 48 kHz, 2.5 s. Correlated bed + centred tones at
     # 220 Hz (bass) and 2500 Hz (presence).
     n_a = int(2.5 * SR)

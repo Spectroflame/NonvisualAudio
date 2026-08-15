@@ -230,6 +230,9 @@ def test_check_rejects_valid_json_with_wrong_top_level_shape(
 
 
 def test_committed_baseline_matches_current_code(harness: ModuleType) -> None:
+    pytest.importorskip(
+        "scipy", reason="the immutable corpus includes pinned scipy references"
+    )
     if not harness.DEFAULT_BASELINE.exists():
         pytest.fail("analysis baseline is missing; run capture_analysis_baseline.py --record")
     output = io.StringIO()

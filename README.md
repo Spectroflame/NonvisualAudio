@@ -279,4 +279,4 @@ MIT.
   controls on every platform, which gives NSAccessibility on macOS,
   UIA on Windows, and AT-SPI on Linux without any extra glue
 - sounddevice / PortAudio for in-memory click playback
-- scipy.signal, numpy, soundfile
+- numpy and soundfile

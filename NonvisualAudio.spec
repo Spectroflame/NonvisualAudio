@@ -100,12 +100,7 @@ for pattern in ("*.json", "*.html"):
         dst = str(rel.parent).replace("\\", "/")
         datas.append((str(file_path), dst))
 
-hiddenimports = (
-    collect_submodules("scipy.signal")
-    + collect_submodules("scipy.special")
-    + collect_submodules("soundfile")
-    + collect_submodules("sounddevice")
-)
+hiddenimports = collect_submodules("soundfile") + collect_submodules("sounddevice")
 
 a = Analysis(
     ["src/nonvisualaudio/__main__.py"],
@@ -116,7 +111,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter"],
+    excludes=["scipy", "tkinter"],
     noarchive=False,
     cipher=block_cipher,
 )
@@ -144,7 +139,7 @@ exe = EXE(
     # produce a universal2 bundle when the Python interpreter and
     # every loaded .dylib / .so already carries both slices, which
     # the CI workflow ensures by installing python.org's universal2
-    # build and pulling universal2 wheels for numpy / scipy / wxPython
+    # build and pulling universal2 wheels for numpy / wxPython
     # / soundfile / sounddevice. Other platforms keep the host arch.
     #
     # PyInstaller refuses the equivalent --target-architecture CLI

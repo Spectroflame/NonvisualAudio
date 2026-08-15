@@ -33,7 +33,7 @@ _CREDITS = (
     "ffmpeg — EBU R128 loudness measurement (ebur128 filter)",
     "wxPython — native accessibility bridge on every platform",
     "sounddevice and PortAudio — in-memory click playback",
-    "scipy.signal, numpy, soundfile — analysis primitives",
+    "numpy and soundfile — analysis primitives",
 )
 
 

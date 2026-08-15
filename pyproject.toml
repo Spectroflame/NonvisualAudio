@@ -14,7 +14,6 @@ dependencies = [
     "wxPython>=4.2",
     "sounddevice>=0.4",
     "numpy>=1.26",
-    "scipy>=1.11",
     "soundfile>=0.12",
 ]
 

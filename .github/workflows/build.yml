@@ -33,7 +33,7 @@ jobs:
   #  - The Python interpreter. actions/setup-python only ships
   #    single-arch builds, so we install the python.org installer,
   #    which is the canonical universal2 (fat) interpreter.
-  #  - Every native .so / .dylib loaded at import time. numpy, scipy,
+  #  - Every native .so / .dylib loaded at import time. numpy,
   #    wxPython, soundfile, and sounddevice all publish universal2
   #    wheels on PyPI for current versions; pip picks them
   #    automatically because the running interpreter is universal2.
@@ -87,7 +87,7 @@ jobs:
         run: python3.12 scripts/bump_version.py --marker "$TEST_MARKER" --no-reinstall
 
       - name: Install Python dependencies (universal2 via delocate-merge)
-        # numpy, scipy and several others stopped publishing universal2
+        # numpy and several others stopped publishing universal2
         # wheels on PyPI a while back — they ship arm64 and x86_64
         # wheels separately to keep download sizes reasonable. So a
         # single `pip install --platform=universal2 --only-binary=:all:`
@@ -102,17 +102,17 @@ jobs:
           python3.12 -m pip install --upgrade pip
           python3.12 -m pip install delocate
 
-          PACKAGES="wxPython numpy scipy soundfile sounddevice pyloudnorm cffi"
+          PACKAGES="wxPython numpy soundfile sounddevice pyloudnorm cffi"
           mkdir -p /tmp/whl/arm64 /tmp/whl/x86_64 /tmp/whl/universal2
 
           # We resolve the x86_64 wheels FIRST because they are the
-          # more constrained arch — newer scipy / numpy releases
+          # more constrained arch — newer native dependency releases
           # have started skipping x86_64 builds, so whatever pip
           # picks here is the latest version that still ships both
           # an arm64 AND an x86_64 wheel. The arm64 download then
           # gets pinned to those exact versions; otherwise pip
-          # happily resolves arm64 to a newer release (scipy 1.17.x
-          # was the first casualty), no x86_64 counterpart exists,
+          # happily resolves arm64 to a newer release, no x86_64
+          # counterpart exists,
           # and delocate-merge has nothing to fuse.
           #
           # The platform tags are deliberately permissive ceilings
@@ -245,71 +245,6 @@ jobs:
         # --target-architecture when a .spec file is supplied — that
         # flag is makespec-only — so we rely solely on the spec.
         run: pyinstaller --clean --noconfirm NonvisualAudio.spec
-
-      - name: Splice arm64 slice into x86_64-only dylibs
-        # numpy on Apple Silicon uses Apple's Accelerate framework
-        # instead of bundling libgfortran / libquadmath / libgcc_s; on
-        # Intel it bundles them. delocate-merge cannot fuse a file
-        # that exists in only one of the two source wheels, so the
-        # merged universal2 numpy wheel ships those runtime dylibs
-        # as x86_64-only inside numpy/.dylibs/.
-        #
-        # PyInstaller's COLLECT step then plants a flattened symlink
-        # at Contents/Frameworks/libgfortran.5.dylib pointing into
-        # numpy/.dylibs/. When scipy's universal2 .so files load
-        # @rpath/libgfortran.5.dylib at runtime on arm64, dyld
-        # follows that symlink to numpy's x86_64-only copy and the
-        # load fails with "incompatible architecture", crashing the
-        # app at startup with no window and no error visible to a
-        # Finder-launched user.
-        #
-        # scipy ships its own libgfortran (and friends) on both
-        # arches, so the merged scipy/.dylibs/libgfortran.5.dylib IS
-        # universal2. The arm64 slice in there is ABI-compatible with
-        # numpy's copy (same compatibility version, same gfortran
-        # release cycle), so we splice it into each x86_64-only
-        # sibling. lipo concatenates the slices verbatim — each slice
-        # keeps its own install_name and dependency table, dyld just
-        # picks the slice that matches the running architecture.
-        run: |
-          set -euxo pipefail
-          APP=dist/NonvisualAudio.app
-          WORK=$(mktemp -d)
-
-          file_archs() {
-            lipo -info "$1" 2>/dev/null | sed -E 's/^.*: //'
-          }
-
-          is_x86_64_only() {
-            local archs
-            archs=$(file_archs "$1") || return 1
-            case "$archs" in
-              *arm64*) return 1 ;;
-              *x86_64*) return 0 ;;
-              *) return 1 ;;
-            esac
-          }
-
-          while IFS= read -r lib; do
-            is_x86_64_only "$lib" || continue
-            name=$(basename "$lib")
-            sibling=""
-            while IFS= read -r candidate; do
-              [ "$candidate" = "$lib" ] && continue
-              case "$(file_archs "$candidate")" in
-                *arm64*) sibling="$candidate"; break ;;
-              esac
-            done < <(find "$APP" -type f -name "$name")
-            if [ -z "$sibling" ]; then
-              echo "::warning::no arm64 sibling for x86_64-only ${lib#$APP/}"
-              continue
-            fi
-            slice="$WORK/${name}.arm64"
-            lipo "$sibling" -thin arm64 -output "$slice"
-            lipo "$lib" "$slice" -create -output "${lib}.fat"
-            mv "${lib}.fat" "$lib"
-            echo "spliced arm64 from ${sibling#$APP/} into ${lib#$APP/}"
-          done < <(find "$APP" -type f \( -name "*.dylib" -o -name "*.so" \))
 
       - name: Ad-hoc code sign
         # Ad-hoc signing is enough for local execution; users still need
@@ -539,7 +474,7 @@ jobs:
             -f https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-22.04 \
             wxPython
           pip install --retries 5 --timeout 120 \
-            numpy scipy soundfile sounddevice pyloudnorm
+            numpy scipy==1.17.1 soundfile sounddevice pyloudnorm
           pip install --no-deps -e .
           python -m pip install -r requirements-ci.txt pyinstaller
 
@@ -571,6 +506,11 @@ jobs:
         # Three modules create real wx windows. Xvfb lets the complete suite
         # exercise them on the headless runner without skipping GUI tests.
         run: xvfb-run --auto-servernum python -m pytest tests -q
+
+      - name: Remove scipy development reference before bundle
+        run: |
+          python -m pip uninstall -y scipy
+          python -c "import importlib.util; assert importlib.util.find_spec('scipy') is None"
 
       - name: Build executable folder
         run: pyinstaller --clean --noconfirm NonvisualAudio.spec

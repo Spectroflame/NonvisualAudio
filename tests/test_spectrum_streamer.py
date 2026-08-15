@@ -198,19 +198,28 @@ def test_nonfinite_input_returns_silent_bands_via_stream(value):
     assert result.bands.mid_db <= -100.0
 
 
-def test_sub_segment_input_falls_back_to_batch_path():
-    """Input shorter than nperseg (4096) takes the small-buffer branch
-    in both paths, and the small-buffer branch in the streamer just
-    delegates to scipy.signal.welch — so the outputs must match.
-    """
-    # 2000 samples is well under nperseg=4096.
-    t = np.arange(2000) / SR
+@pytest.mark.parametrize("n_samples", (1, 2, 4095, 4096))
+def test_welch_boundaries_match_batch_path(n_samples):
+    """The local Welch path must agree at every fallback boundary."""
+    t = np.arange(n_samples) / SR
     x = (0.5 * np.sin(2 * np.pi * 1000.0 * t)).astype(np.float32)
 
     batch = compute_spectrum(x, SR)
     streamed = _stream(x, SR, chunk_size=137)
     _assert_bands_match(streamed, batch, abs_tol=1e-6)
     _assert_peaks_match(streamed, batch, freq_tol_hz=0.01)
+
+
+@pytest.mark.parametrize("n_samples", (1, 2, 4095, 4096))
+def test_welch_boundary_silence_matches_batch_path(n_samples):
+    x = np.zeros(n_samples, dtype=np.float32)
+
+    batch = compute_spectrum(x, SR)
+    streamed = _stream(x, SR, chunk_size=137)
+
+    assert streamed == batch
+    assert streamed.peaks == ()
+    assert streamed.bands.mid_db <= -100.0
 
 
 def test_finalize_is_idempotent():

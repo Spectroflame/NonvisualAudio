@@ -14,8 +14,6 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy import fft as scipy_fft
-from scipy import signal
 
 from nonvisualaudio.analysis.result import BandEnergies, SpectralPeak, SpectrumMetrics
 
@@ -109,6 +107,8 @@ def _log_frequency_reference(freqs: np.ndarray, psd_db: np.ndarray) -> np.ndarra
 
 
 def _find_peaks_db(freqs: np.ndarray, psd: np.ndarray) -> tuple[SpectralPeak, ...]:
+    from scipy import signal
+
     # Work in dB so prominence thresholds are perceptually reasonable.
     psd_safe = np.where(psd > 0.0, psd, 1e-20)
     psd_db = 10.0 * np.log10(psd_safe)
@@ -165,6 +165,9 @@ def _find_peaks_db(freqs: np.ndarray, psd: np.ndarray) -> tuple[SpectralPeak, ..
 def compute_spectrum(samples: np.ndarray, sample_rate: int) -> SpectrumMetrics:
     if samples.size == 0 or sample_rate <= 0:
         return _silent_spectrum()
+
+    from scipy import fft as scipy_fft
+    from scipy import signal
 
     nperseg = 4096 if samples.size >= 4096 else samples.size
     # Welch runs many independent FFTs; pocketfft can parallelise them
@@ -277,9 +280,11 @@ class SpectrumStreamer:
         # Use scipy's window factory so we are bit-identical to the
         # window scipy.signal.welch uses internally (``fftbins=True``,
         # i.e. periodic Hann).
+        from scipy import fft as scipy_fft
         from scipy.signal import get_window
 
         self._window = get_window("hann", self._nperseg).astype(np.float64)
+        self._rfft = scipy_fft.rfft
         # Density-scaling normaliser. scipy.welch with
         # ``scaling="density"`` divides each segment's |FFT|² by
         # ``fs * sum(window²)``; we match that exactly.
@@ -329,9 +334,7 @@ class SpectrumStreamer:
         n_samples = buf.shape[0]
         while start + self._nperseg <= n_samples:
             seg = buf[start:start + self._nperseg] * self._window
-            from scipy import fft as scipy_fft
-
-            X = scipy_fft.rfft(seg)
+            X = self._rfft(seg)
             psd = (X * np.conj(X)).real
             # One-sided correction: scipy.welch doubles all bins except
             # DC (0) and Nyquist (last) when ``return_onesided=True``.

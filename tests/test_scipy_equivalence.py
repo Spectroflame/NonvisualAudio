@@ -27,6 +27,7 @@ from nonvisualaudio.analysis.spectrum import (
     SpectrumStreamer,
     _find_peaks_db,
     _log_frequency_reference,
+    _periodic_hann_window,
     _spectrum_from_psd,
 )
 
@@ -44,12 +45,21 @@ def _input(n_samples: int, seed: int = 20260815) -> np.ndarray:
     ).astype(np.float32)
 
 
-def test_production_hann_window_is_bit_exact_to_scipy() -> None:
-    streamer = SpectrumStreamer(SR)
-    reference = signal.get_window("hann", NPERSEG).astype(np.float64)
+@pytest.mark.parametrize("length", (256, 1024, 4096, 8192))
+def test_production_hann_window_is_bit_exact_to_scipy(length: int) -> None:
+    window = _periodic_hann_window(length)
+    reference = signal.get_window("hann", length).astype(np.float64)
 
-    assert streamer._window.dtype == reference.dtype
-    assert np.array_equal(streamer._window, reference)
+    assert window.dtype == reference.dtype
+    assert np.array_equal(window, reference)
+
+
+def test_numpy_rfft_is_bit_exact_to_scipy() -> None:
+    rng = np.random.default_rng(20260815)
+
+    for _ in range(5):
+        samples = rng.standard_normal(NPERSEG).astype(np.float64)
+        assert np.array_equal(np.fft.rfft(samples), scipy_fft.rfft(samples))
 
 
 def test_production_rfft_psd_is_bit_exact_to_scipy() -> None:

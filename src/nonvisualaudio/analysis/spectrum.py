@@ -202,6 +202,18 @@ _STREAMER_NOVERLAP = _STREAMER_NPERSEG // 2  # 50 % overlap = matches batch
 _STREAMER_HOP = _STREAMER_NPERSEG - _STREAMER_NOVERLAP
 
 
+def _periodic_hann_window(length: int) -> np.ndarray:
+    """Return scipy's fftbins=True Hann window bit-for-bit."""
+    # np.hanning is symmetric, and the shorter 0.5 - 0.5*cos formula
+    # rounds differently. Keep scipy's general-cosine construction so
+    # replacing get_window does not change the raw PSD.
+    angles = np.linspace(-np.pi, np.pi, length + 1)
+    window = np.zeros(length + 1)
+    for harmonic, coefficient in enumerate((0.5, 0.5)):
+        window += coefficient * np.cos(harmonic * angles)
+    return window[:-1]
+
+
 def _silent_spectrum() -> SpectrumMetrics:
     """The result returned for empty input or invalid sample rates."""
     return SpectrumMetrics(
@@ -277,14 +289,8 @@ class SpectrumStreamer:
         self.sample_rate = sample_rate
         self._nperseg = _STREAMER_NPERSEG
         self._hop = _STREAMER_HOP
-        # Use scipy's window factory so we are bit-identical to the
-        # window scipy.signal.welch uses internally (``fftbins=True``,
-        # i.e. periodic Hann).
-        from scipy import fft as scipy_fft
-        from scipy.signal import get_window
-
-        self._window = get_window("hann", self._nperseg).astype(np.float64)
-        self._rfft = scipy_fft.rfft
+        self._window = _periodic_hann_window(self._nperseg)
+        self._rfft = np.fft.rfft
         # Density-scaling normaliser. scipy.welch with
         # ``scaling="density"`` divides each segment's |FFT|² by
         # ``fs * sum(window²)``; we match that exactly.

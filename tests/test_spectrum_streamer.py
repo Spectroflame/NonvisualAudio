@@ -177,6 +177,27 @@ def test_empty_input_returns_silent_bands_via_stream():
     assert s.bands.mid_db <= -100.0
 
 
+@pytest.mark.parametrize("sample_rate", (0, -1))
+def test_invalid_sample_rate_returns_silent_bands_via_stream(sample_rate):
+    s = SpectrumStreamer(sample_rate)
+    s.feed(np.ones(4096, dtype=np.float64))
+    result = s.finalize()
+
+    assert result.peaks == ()
+    assert result.bands.mid_db <= -100.0
+
+
+@pytest.mark.parametrize("value", (np.nan, np.inf, -np.inf))
+def test_nonfinite_input_returns_silent_bands_via_stream(value):
+    s = SpectrumStreamer(SR)
+    with np.errstate(invalid="ignore"):
+        s.feed(np.full(4096, value, dtype=np.float64))
+        result = s.finalize()
+
+    assert result.peaks == ()
+    assert result.bands.mid_db <= -100.0
+
+
 def test_sub_segment_input_falls_back_to_batch_path():
     """Input shorter than nperseg (4096) takes the small-buffer branch
     in both paths, and the small-buffer branch in the streamer just

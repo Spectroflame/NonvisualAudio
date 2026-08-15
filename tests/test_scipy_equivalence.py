@@ -25,7 +25,9 @@ from nonvisualaudio.analysis.spectrum import (
     PEAK_MIN_SEPARATION_OCTAVES,
     PEAK_PROMINENCE_DB,
     SpectrumStreamer,
+    _filter_peak_distance,
     _find_peaks_db,
+    _local_maxima_indices,
     _log_frequency_reference,
     _periodic_hann_window,
     _spectrum_from_psd,
@@ -105,13 +107,86 @@ def test_short_welch_path_matches_scipy_metrics_exactly() -> None:
     assert streamer.finalize() == _spectrum_from_psd(freqs, psd)
 
 
-def test_find_peaks_plateau_indices_are_exact() -> None:
-    plateau = np.array([0.0, 1.0, 3.0, 3.0, 3.0, 1.0, 0.0])
+def _replacement_find_peaks(
+    values: np.ndarray, height: float, distance: int
+) -> np.ndarray:
+    indices = _local_maxima_indices(values)
+    indices = indices[values[indices] >= height]
+    return _filter_peak_distance(indices, values, distance)
 
-    indices, properties = signal.find_peaks(plateau, height=2.0)
 
-    assert np.array_equal(indices, np.array([3], dtype=np.int64))
-    assert np.array_equal(properties["peak_heights"], np.array([3.0]))
+@pytest.mark.parametrize(
+    ("values", "height", "distance"),
+    (
+        ([], 0.0, 2),
+        ([1.0], 0.0, 2),
+        ([0.0, 1.0], 0.0, 2),
+        ([0.0, 1.0, 0.0], 0.0, 2),
+        ([0.0, 3.0, 3.0, 1.0], 2.0, 1),
+        ([0.0, 3.0, 3.0, 3.0, 1.0], 2.0, 1),
+        ([0.0, 3.0, 3.0, 3.0, 3.0, 1.0], 2.0, 1),
+        ([3.0, 1.0, 0.0], 0.0, 1),
+        ([0.0, 1.0, 3.0], 0.0, 1),
+        ([3.0, 0.0, 2.0, 0.0, 3.0], 0.0, 1),
+        ([0.0, 3.0, 0.0, 1.0, 0.0, 2.0, 0.0], 0.0, 4),
+        ([0.0, 3.0, 0.0, 1.0, 2.0, 0.0], 0.0, 4),
+        ([0.0, 2.0, 0.0, 2.0, 0.0], 0.0, 3),
+        ([2.0, 2.0, 2.0, 2.0], 0.0, 2),
+        ([0.0, 1.0, 0.0, 2.0, 0.0], 3.0, 2),
+        ([0.0, np.nan, 2.0, 0.0, np.inf, 0.0], 0.0, 2),
+        ([0.0, -np.inf, 1.0, -np.inf, 0.0], 0.0, 2),
+    ),
+    ids=(
+        "empty",
+        "length-one",
+        "length-two",
+        "length-three",
+        "even-plateau",
+        "odd-plateau",
+        "long-even-plateau",
+        "first-index-is-not-a-peak",
+        "last-index-is-not-a-peak",
+        "both-edges-are-not-peaks",
+        "peaks-at-exact-distance",
+        "peaks-one-below-distance",
+        "equal-height-distance-tie",
+        "all-values-equal",
+        "all-peaks-below-height",
+        "nan-and-positive-infinity",
+        "negative-infinity",
+    ),
+)
+def test_find_peaks_constructed_cases_match_scipy(
+    values: list[float], height: float, distance: int
+) -> None:
+    array = np.asarray(values, dtype=np.float64)
+    reference, _ = signal.find_peaks(array, height=height, distance=distance)
+
+    assert np.array_equal(_replacement_find_peaks(array, height, distance), reference)
+
+
+def test_find_peaks_randomized_cases_match_scipy() -> None:
+    rng = np.random.default_rng(20260815)
+
+    for case_number in range(300):
+        values = rng.standard_normal(int(rng.integers(0, 150)))
+        if values.size >= 4:
+            plateau_start = int(rng.integers(1, values.size - 2))
+            plateau_length = int(
+                rng.integers(2, min(8, values.size - plateau_start) + 1)
+            )
+            values[plateau_start : plateau_start + plateau_length] = rng.normal()
+        height = float(rng.uniform(-2.0, 2.0))
+        distance = int(rng.integers(1, 20))
+        reference, _ = signal.find_peaks(
+            values, height=height, distance=distance
+        )
+        actual = _replacement_find_peaks(values, height, distance)
+
+        assert np.array_equal(actual, reference), (
+            f"randomized case {case_number} differed: "
+            f"actual={actual.tolist()}, reference={reference.tolist()}"
+        )
 
 
 def test_production_peak_selection_matches_direct_scipy_candidates() -> None:

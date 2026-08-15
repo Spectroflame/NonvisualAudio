@@ -106,9 +106,48 @@ def _log_frequency_reference(freqs: np.ndarray, psd_db: np.ndarray) -> np.ndarra
     return ref
 
 
-def _find_peaks_db(freqs: np.ndarray, psd: np.ndarray) -> tuple[SpectralPeak, ...]:
-    from scipy import signal
+def _local_maxima_indices(values: np.ndarray) -> np.ndarray:
+    """Return scipy-compatible midpoint indices for one-dimensional maxima."""
+    peaks: list[int] = []
+    index = 1
+    last_index = values.size - 1
+    while index < last_index:
+        if values[index - 1] < values[index]:
+            next_index = index + 1
+            while (
+                next_index < last_index
+                and values[next_index] == values[index]
+            ):
+                next_index += 1
+            if values[next_index] < values[index]:
+                # scipy reports the rounded-down midpoint of a flat peak. This
+                # intentional bias for even plateaus must not be "corrected".
+                peaks.append((index + next_index - 1) // 2)
+            index = next_index
+        else:
+            index += 1
+    return np.asarray(peaks, dtype=np.intp)
 
+
+def _filter_peak_distance(
+    peak_indices: np.ndarray,
+    values: np.ndarray,
+    minimum_distance: int,
+) -> np.ndarray:
+    """Keep higher peaks when scipy-compatible distance zones overlap."""
+    keep = np.ones(peak_indices.size, dtype=np.bool_)
+    priority_order = np.argsort(values[peak_indices])
+    for position in priority_order[::-1]:
+        if not keep[position]:
+            continue
+        # scipy removes neighbours only when the distance is strictly smaller;
+        # peaks exactly at the requested distance must both survive.
+        keep &= np.abs(peak_indices - peak_indices[position]) >= minimum_distance
+        keep[position] = True
+    return peak_indices[keep]
+
+
+def _find_peaks_db(freqs: np.ndarray, psd: np.ndarray) -> tuple[SpectralPeak, ...]:
     # Work in dB so prominence thresholds are perceptually reasonable.
     psd_safe = np.where(psd > 0.0, psd, 1e-20)
     psd_db = 10.0 * np.log10(psd_safe)
@@ -117,19 +156,19 @@ def _find_peaks_db(freqs: np.ndarray, psd: np.ndarray) -> tuple[SpectralPeak, ..
 
     in_range_mask = (freqs >= PEAK_FREQ_LOW_HZ) & (freqs <= PEAK_FREQ_HIGH_HZ)
 
-    # scipy.signal.find_peaks enforces "local maximum" semantics, so a plateau
-    # of adjacent bins above threshold collapses to one peak naturally.
-    # `distance` is in bins; pick enough to span ~1/6 octave near the low
-    # end of the analysis range.
+    # `distance` is in bins; pick enough to span ~1/6 octave near the low end
+    # of the analysis range.
     bin_width = float(freqs[1] - freqs[0]) if len(freqs) > 1 else 1.0
     min_distance_bins = max(
         2,
         int(round((PEAK_FREQ_LOW_HZ * (2.0 ** (1.0 / 6.0) - 1.0)) / bin_width)),
     )
-    peak_idx, _ = signal.find_peaks(
+    peak_idx = _local_maxima_indices(excess)
+    peak_idx = peak_idx[excess[peak_idx] >= PEAK_PROMINENCE_DB]
+    peak_idx = _filter_peak_distance(
+        peak_idx,
         excess,
-        height=PEAK_PROMINENCE_DB,
-        distance=min_distance_bins,
+        min_distance_bins,
     )
     peak_idx = peak_idx[in_range_mask[peak_idx]]
     if peak_idx.size == 0:

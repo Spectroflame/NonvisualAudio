@@ -182,6 +182,74 @@ def test_check_reports_intentionally_corrupted_field_in_plain_text(
     assert (-1.0).hex() in message
 
 
+def test_strict_environment_rejects_drift_and_always_reports_counts(harness, tmp_path):
+    expected = _small_document(harness)
+    path = tmp_path / "baseline.json"
+    path.write_text(json.dumps(expected))
+    actual = copy.deepcopy(expected)
+    actual["environment"]["python"] = "changed"
+    output = io.StringIO()
+    assert harness.check_baseline(
+        path, collector=lambda: actual, output=output, strict_environment=True,
+    ) == 1
+    assert "Umgebungsunterschiede: 1; nicht genehmigt: 1" in output.getvalue()
+    assert "Ergebnisabweichungen: 0; Korpuseinträge: 1" in output.getvalue()
+    output = io.StringIO()
+    assert harness.check_baseline(
+        path, collector=lambda: expected, output=output, strict_environment=True,
+    ) == 0
+    assert "Umgebungsunterschiede: 0; nicht genehmigt: 0" in output.getvalue()
+
+
+def test_platform_approval_never_approves_other_environment_fields(harness, tmp_path):
+    expected = _small_document(harness)
+    expected["environment"]["platform"] = "old"
+    actual = copy.deepcopy(expected)
+    actual["environment"]["platform"] = "new"
+    path = tmp_path / "baseline.json"
+    path.write_text(json.dumps(expected))
+    approvals = tmp_path / "approvals.json"
+    approvals.write_text(json.dumps({"schema_version": 1, "approvals": [{
+        "field": "platform", "expected": "old", "actual": "new",
+        "decision": "explicit test decision", "date": "2026-09-08",
+    }]}))
+    output = io.StringIO()
+    assert harness.check_baseline(
+        path, collector=lambda: actual, output=output, strict_environment=True,
+        environment_approvals=approvals,
+    ) == 0
+    actual["environment"]["python"] = "different"
+    assert harness.check_baseline(
+        path, collector=lambda: actual, output=io.StringIO(), strict_environment=True,
+        environment_approvals=approvals,
+    ) == 1
+
+
+def test_fixture_mode_never_transcodes_or_replaces_missing_input(harness, monkeypatch, tmp_path):
+    import shutil
+    source = ROOT / "tests/fixtures/analysis_audio/decoder"
+    target = tmp_path / "fixtures"
+    shutil.copytree(source, target)
+    (target / "m4a_antiphase_stereo.m4a").unlink()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("fixture mode must not call the encoder or resolve FFmpeg")
+
+    monkeypatch.setattr(harness, "_transcode", forbidden)
+    monkeypatch.setattr(harness, "find_ffmpeg", forbidden)
+    with pytest.raises(ValueError, match="fixture missing"):
+        harness.collect_baseline(fixture_directory=target)
+
+
+@pytest.mark.parametrize("args", [
+    ["--record", "--fixture-directory", "fixtures"],
+    ["--check", "--strict-environment"],
+    ["--check", "--ffmpeg-path", "/missing"],
+])
+def test_explicit_mode_rejects_incomplete_or_recording_requests(harness, args):
+    assert harness.main(args) == 2
+
+
 def test_check_applies_relative_tolerance_only_to_raw_welch_psd(
     harness: ModuleType, tmp_path: Path
 ) -> None:

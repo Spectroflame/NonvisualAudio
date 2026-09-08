@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "release": "v2.2.0",
+  "release_commit": "72b33777604327706be606cdab6e48425fab7788",
+  "asset_id": 512074525,
+  "asset_url": "https://api.github.com/repos/Spectroflame/NonvisualAudio/releases/assets/512074525",
+  "download_url": "https://github.com/Spectroflame/NonvisualAudio/releases/download/v2.2.0/NonvisualAudio-macOS.zip",
+  "asset_sha256": "bb0e2dbe39686e3dad9b2eca1b80bc500bdc8f47c5b2f00365044e8acaa982fe",
+  "authenticity": "Downloaded archive matches GitHub release asset digest retrieved independently through the GitHub HTTPS API on 2026-09-08. This is not a developer code signature or attestation.",
+  "archive_member": "NonvisualAudio/NonvisualAudio.app/Contents/Frameworks/nonvisualaudio/resources/bin/darwin/ffmpeg",
+  "slice_method": "lipo -thin, unchanged released slices",
+  "targets": {
+    "macos-arm64": {"sha256": "75e7e8c863b28c9427f5cb96ed8694e8d43d42550c3ab06ebe50ee5c2f63a6ba", "provider": "martin-riedl.de", "ffmpeg_version": "9.0"},
+    "macos-x86_64-rosetta": {"sha256": "d7ac6960016207dd211ec82d39ef2f9a379a257b167b90cfb0c2fb76f3376141", "provider": "evermeet.cx", "ffmpeg_version": "9.0.1-tessus"}
+  }
+}

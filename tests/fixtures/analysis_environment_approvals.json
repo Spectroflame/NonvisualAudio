@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "approvals": [
+    {
+      "field": "platform",
+      "expected": "macOS-26.6.1-arm64-arm-64bit",
+      "actual": "macOS-26.6.2-arm64-arm-64bit",
+      "decision": "User explicitly approved this macOS update for phase 6a gold checks; all result comparisons remain unchanged.",
+      "date": "2026-09-08"
+    }
+  ]
+}

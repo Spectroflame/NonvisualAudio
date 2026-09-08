@@ -1,0 +1,161 @@
+{
+  "cases": {
+    "corrupt.wav": {
+      "decoder_paths": [],
+      "internal_exception_categories": [
+        [
+          "nonvisualaudio.audio.ffmpeg_runner.FFmpegError"
+        ]
+      ],
+      "outcome": {
+        "status": "ok",
+        "value": null,
+        "warnings": []
+      },
+      "processes": [
+        {
+          "category": "process_exit",
+          "concat": false,
+          "exit_code": 183,
+          "loudness": false
+        },
+        {
+          "category": "process_exit",
+          "concat": false,
+          "exit_code": 183,
+          "loudness": false
+        }
+      ],
+      "summaries": [],
+      "visible": {
+        "user_error": {
+          "class": "nonvisualaudio.errors.UserFacingError",
+          "fields": {
+            "body": "The audio pipeline raised an unexpected error.",
+            "hint": "Try re-exporting the file as WAV or FLAC. If the problem persists, relaunch the app with NVA_DEBUG=1 to capture a detailed log.",
+            "title": "Unexpected error while analyzing corrupt.wav"
+          },
+          "type": "dataclass"
+        }
+      }
+    },
+    "empty.wav": {
+      "decoder_paths": [],
+      "internal_exception_categories": [
+        [
+          "nonvisualaudio.errors.AudioDecodeError"
+        ]
+      ],
+      "outcome": {
+        "status": "ok",
+        "value": null,
+        "warnings": []
+      },
+      "processes": [
+        {
+          "category": "process_exit",
+          "concat": false,
+          "exit_code": 183,
+          "loudness": false
+        }
+      ],
+      "summaries": [],
+      "visible": {
+        "user_error": {
+          "class": "nonvisualaudio.errors.UserFacingError",
+          "fields": {
+            "body": "The file has a size of zero bytes and cannot be decoded.",
+            "hint": "Re-export or re-download the file, then try again.",
+            "title": "empty.wav is empty"
+          },
+          "type": "dataclass"
+        }
+      }
+    },
+    "long_header.wav": {
+      "decoder_paths": [
+        "libsndfile"
+      ],
+      "internal_exception_categories": [],
+      "outcome": {
+        "status": "ok",
+        "value": null,
+        "warnings": []
+      },
+      "processes": [
+        {
+          "category": "success",
+          "concat": false,
+          "exit_code": 0,
+          "loudness": true
+        }
+      ],
+      "summaries": [
+        "[Parsed_ebur128_0 @ <address>] Summary:\n\n  Integrated loudness:\n    I:          -9.5 LUFS\n    Threshold: -19.5 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS\n"
+      ],
+      "visible": {
+        "had_failures": false,
+        "report": "Analysis: long_header.wav\n\nFile Info\nFilename: long_header.wav.\nDuration: 1 second.\nSample rate: 8000 Hz.\nBit depth: 16 bit.\nChannels: mono.\n\nLoudness Summary\nIntegrated loudness: minus 9.5 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 6.0 dBTP.\nThe highest peak occurs at 0.1 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — the perceived loudness stays almost constant over time.\nThe file reads as loud, leaving little headroom.\n\nDynamics Summary\nCrest factor: 3.0 dB (difference between peaks and average level).\nDynamic range score: 3 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the low mids (250 to 500 Hz).\nEffectively silent (below minus 70 dB): presence, midrange, bass, sub-bass, air.\nThe whole signal sits in the low mids — every other band is effectively silent.\n\nThe sub-bass level is very low.\nDepending on the material, this can be intentional.\n\nDetected 6 prominent spectral peaks:\nPeak 1: 440 Hz (low mids), about 98.5 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\nPeak 2: 1.2 kHz (midrange), about 64.0 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 3: 1.6 kHz (midrange), about 62.6 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 4: 2.1 kHz (presence), about 77.9 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 5: 2.8 kHz (presence), about 74.8 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 6: 4.0 kHz (presence), about 70.9 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\n\nOverall Assessment\nThis reads as loud and compressed, with little remaining headroom, with the energy concentrated in the low mids (total spread 120.0 dB).\n\nStereo Image\nThis file is mono. The stereo image analysis does not apply here.\n\nPossible Action Options\nFor the low-midrange peak at 440 Hz, a cut of about 4.0 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nIf the nasal or telephone-like quality at 1.2 kHz bothers you, a cut of about 4.0 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nIf the nasal or telephone-like quality at 1.6 kHz bothers you, a cut of about 4.0 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nFor the bite or harshness at 2.1 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the bite or harshness at 2.8 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the bite or harshness at 4.0 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\n"
+      }
+    },
+    "renamed.mp3": {
+      "decoder_paths": [
+        "libsndfile"
+      ],
+      "internal_exception_categories": [],
+      "outcome": {
+        "status": "ok",
+        "value": null,
+        "warnings": []
+      },
+      "processes": [
+        {
+          "category": "success",
+          "concat": false,
+          "exit_code": 0,
+          "loudness": true
+        }
+      ],
+      "summaries": [
+        "[Parsed_ebur128_0 @ <address>] Summary:\n\n  Integrated loudness:\n    I:          -9.5 LUFS\n    Threshold: -19.5 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS\n"
+      ],
+      "visible": {
+        "had_failures": false,
+        "report": "Analysis: renamed.mp3\n\nFile Info\nFilename: renamed.mp3.\nDuration: 1 second.\nSample rate: 8000 Hz.\nBit depth: 16 bit.\nChannels: mono.\n\nLoudness Summary\nIntegrated loudness: minus 9.5 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 6.0 dBTP.\nThe highest peak occurs at 0.1 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — the perceived loudness stays almost constant over time.\nThe file reads as loud, leaving little headroom.\n\nDynamics Summary\nCrest factor: 3.0 dB (difference between peaks and average level).\nDynamic range score: 3 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the low mids (250 to 500 Hz).\nEffectively silent (below minus 70 dB): presence, midrange, bass, sub-bass, air.\nThe whole signal sits in the low mids — every other band is effectively silent.\n\nThe sub-bass level is very low.\nDepending on the material, this can be intentional.\n\nDetected 6 prominent spectral peaks:\nPeak 1: 440 Hz (low mids), about 98.5 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\nPeak 2: 1.2 kHz (midrange), about 64.0 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 3: 1.6 kHz (midrange), about 62.6 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 4: 2.1 kHz (presence), about 77.9 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 5: 2.8 kHz (presence), about 74.8 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 6: 4.0 kHz (presence), about 70.9 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\n\nOverall Assessment\nThis reads as loud and compressed, with little remaining headroom, with the energy concentrated in the low mids (total spread 120.0 dB).\n\nStereo Image\nThis file is mono. The stereo image analysis does not apply here.\n\nPossible Action Options\nFor the low-midrange peak at 440 Hz, a cut of about 4.0 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nIf the nasal or telephone-like quality at 1.2 kHz bothers you, a cut of about 4.0 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nIf the nasal or telephone-like quality at 1.6 kHz bothers you, a cut of about 4.0 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nFor the bite or harshness at 2.1 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the bite or harshness at 2.8 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the bite or harshness at 4.0 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\n"
+      }
+    },
+    "truncated.wav": {
+      "decoder_paths": [
+        "libsndfile"
+      ],
+      "internal_exception_categories": [],
+      "outcome": {
+        "status": "ok",
+        "value": null,
+        "warnings": []
+      },
+      "processes": [
+        {
+          "category": "success",
+          "concat": false,
+          "exit_code": 0,
+          "loudness": false
+        },
+        {
+          "category": "success",
+          "concat": false,
+          "exit_code": 0,
+          "loudness": true
+        }
+      ],
+      "summaries": [
+        "[Parsed_ebur128_0 @ <address>] Summary:\n\n  Integrated loudness:\n    I:         -70.0 LUFS\n    Threshold:   0.0 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:        0.0 dBFS\n"
+      ],
+      "visible": {
+        "had_failures": false,
+        "report": "Analysis: truncated.wav\n\nFile Info\nFilename: truncated.wav.\nDuration: 0 seconds.\nSample rate: 8000 Hz.\nBit depth: 16 bit.\nChannels: mono.\n\nLoudness Summary\nIntegrated loudness: minus 70.0 LUFS.\nShort term peak loudness: minus 70.0 LUFS.\nTrue peak: 0.0 dBTP.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — the perceived loudness stays almost constant over time.\nThe file sits at a very low loudness level, leaving a great deal of headroom.\nTrue peak is at or above minus 0.3 dBTP — that's the range where intersample clipping on lossy playback tends to become an issue.\n\nDynamics Summary\nCrest factor: 0.0 dB (difference between peaks and average level).\nDynamic range score: 0 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the sub-bass (20 to 80 Hz).\nEffectively silent (below minus 70 dB): bass, low mids, midrange, presence, air.\nThe whole signal sits in the sub-bass — every other band is effectively silent.\n\nThe sub-bass level is very low.\nDepending on the material, this can be intentional.\nNo narrow resonances stand out above the surrounding spectrum.\n\nOverall Assessment\nThis file sits in a moderate loudness and dynamics range, with a flat tonal balance across all six bands.\n\nStereo Image\nThis file is mono. The stereo image analysis does not apply here.\n\nPossible Action Options\nTrue peak sits very close to full scale. If the material is still being worked on, a bit more level headroom helps; for finished versions a ceiling around minus 1 dBTP is a common guide value.\n"
+      }
+    }
+  },
+  "schema_version": 1
+}

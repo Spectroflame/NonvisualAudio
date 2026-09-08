@@ -15,6 +15,7 @@ import dataclasses
 import json
 import os
 import platform
+import shutil
 import struct
 import subprocess
 import sys
@@ -29,6 +30,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
 
 import numpy as np
 import soundfile as sf
@@ -503,10 +506,15 @@ def _coverage(cases: Sequence[CorpusCase], decoder_paths: set[str]) -> dict[str,
     }
 
 
-def collect_baseline() -> dict[str, Any]:
+def collect_baseline(*, fixture_directory: Path | None = None) -> dict[str, Any]:
     """Run the complete corpus through production and reference paths."""
     localization.load("en")
     cases = corpus_cases()
+    frozen = None
+    if fixture_directory is not None:
+        from analysis_reference_support import fixture_paths
+
+        frozen = fixture_paths(fixture_directory, [case.filename for case in cases])
     entries: list[dict[str, Any]] = []
     decoder_paths: set[str] = set()
 
@@ -514,7 +522,11 @@ def collect_baseline() -> dict[str, Any]:
         directory = Path(raw_dir)
         paths: dict[str, Path] = {}
         for case in cases:
-            path = _write_case(directory, case)
+            if frozen is None:
+                path = _write_case(directory, case)
+            else:
+                path = directory / case.filename
+                shutil.copyfile(frozen[case.filename], path)
             paths[case.case_id] = path
             decoder = _decoder_path(path)
             decoder_paths.add(decoder)
@@ -812,6 +824,8 @@ def check_baseline(
     *,
     collector: Callable[[], dict[str, Any]] = collect_baseline,
     output: TextIO = sys.stdout,
+    strict_environment: bool = False,
+    environment_approvals: Path | None = None,
 ) -> int:
     try:
         with path.open("r", encoding="utf-8") as handle:
@@ -837,6 +851,25 @@ def check_baseline(
     differences = _differences(
         _without_environment(expected), _without_environment(actual)
     )
+    unapproved = environment_differences
+    if strict_environment:
+        from analysis_reference_support import approved_environment
+
+        accepted = approved_environment(
+            expected["environment"], actual["environment"], environment_approvals,
+        )
+        unapproved = _differences(
+            {k: v for k, v in expected["environment"].items() if k not in accepted},
+            {k: v for k, v in actual["environment"].items() if k not in accepted},
+            "environment",
+        )
+        print(
+            f"Umgebungsunterschiede: {len(environment_differences)}; "
+            f"nicht genehmigt: {len(unapproved)}. "
+            f"Ergebnisabweichungen: {len(differences)}; "
+            f"Korpuseinträge: {len(actual['entries'])}.",
+            file=output,
+        )
     if differences:
         print(
             f"FAIL: {len(differences)} Abweichungen in {len(actual['entries'])} Korpuseinträgen erkannt.",
@@ -844,6 +877,12 @@ def check_baseline(
         )
         for difference in differences[:_MAX_REPORTED_DIFFERENCES]:
             print(f"Abweichung in {difference}", file=output)
+        return 1
+
+    if strict_environment and unapproved:
+        print("FAIL: Nicht genehmigte Umgebungsabweichung.", file=output)
+        for difference in unapproved:
+            print(difference, file=output)
         return 1
 
     print(
@@ -869,12 +908,42 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_BASELINE,
         help="abweichender Pfad, hauptsächlich für isolierte Harness-Tests",
     )
+    parser.add_argument("--ffmpeg-path", type=Path)
+    parser.add_argument("--fixture-directory", type=Path)
+    parser.add_argument("--target", choices=("macos-x86_64-rosetta",))
+    parser.add_argument("--strict-environment", action="store_true")
+    parser.add_argument("--environment-approvals", type=Path)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        explicit = any((
+            args.ffmpeg_path, args.fixture_directory, args.target,
+            args.strict_environment, args.environment_approvals,
+        ))
+        if explicit:
+            if args.record:
+                raise ValueError("explicit fixture/reference mode cannot record or overwrite the gold corpus")
+            if not args.ffmpeg_path or not args.target:
+                raise ValueError("explicit reference mode requires FFmpeg path and target")
+            if args.environment_approvals and not args.strict_environment:
+                raise ValueError("environment approvals require strict mode")
+            from analysis_reference_support import bind_ffmpeg, gold_identity, sha256
+
+            identity = gold_identity(args.ffmpeg_path, args.target)
+            print("Binarynachweis: " + json.dumps(identity, ensure_ascii=True, sort_keys=True))
+            with bind_ffmpeg(args.ffmpeg_path, sys.modules[__name__]):
+                result = check_baseline(
+                    args.baseline,
+                    collector=lambda: collect_baseline(fixture_directory=args.fixture_directory),
+                    strict_environment=args.strict_environment,
+                    environment_approvals=args.environment_approvals,
+                )
+            if sha256(args.ffmpeg_path) != identity["sha256"]:
+                raise ValueError("FFmpeg changed during the gold check")
+            return result
         if args.record:
             return record_baseline(args.baseline)
         return check_baseline(args.baseline)

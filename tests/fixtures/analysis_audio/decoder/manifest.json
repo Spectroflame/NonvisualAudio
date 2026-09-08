@@ -1,0 +1,130 @@
+{
+  "encoder_identity": {
+    "architecture": "x86_64",
+    "buildconf_stderr": "ffmpeg version 8.1-tessus  https://evermeet.cx/ffmpeg/  Copyright (c) 2000-2026 the FFmpeg developers\n  built with Apple clang version 17.0.0 (clang-1700.6.4.2)\n  configuration: --cc=/usr/bin/clang --prefix=/opt/ffmpeg --extra-version=tessus --enable-avisynth --enable-fontconfig --enable-gpl --enable-libaom --enable-libass --enable-libbluray --enable-libdav1d --enable-libfreetype --enable-libgsm --enable-libharfbuzz --enable-libmodplug --enable-libmp3lame --enable-libmysofa --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenh264 --enable-libopenjpeg --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvmaf --enable-libvo-amrwbenc --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs --enable-libxml2 --enable-libxvid --enable-libzimg --enable-libzmq --enable-libzvbi --enable-version3 --pkg-config-flags=--static --disable-ffplay\n  libavutil      60. 26.100 / 60. 26.100\n  libavcodec     62. 28.100 / 62. 28.100\n  libavformat    62. 12.100 / 62. 12.100\n  libavdevice    62.  3.100 / 62.  3.100\n  libavfilter    11. 14.100 / 11. 14.100\n  libswscale      9.  5.100 /  9.  5.100\n  libswresample   6.  3.100 /  6.  3.100\n",
+    "buildconf_stdout": "\n  configuration:\n    --cc=/usr/bin/clang\n    --prefix=/opt/ffmpeg\n    --extra-version=tessus\n    --enable-avisynth\n    --enable-fontconfig\n    --enable-gpl\n    --enable-libaom\n    --enable-libass\n    --enable-libbluray\n    --enable-libdav1d\n    --enable-libfreetype\n    --enable-libgsm\n    --enable-libharfbuzz\n    --enable-libmodplug\n    --enable-libmp3lame\n    --enable-libmysofa\n    --enable-libopencore-amrnb\n    --enable-libopencore-amrwb\n    --enable-libopenh264\n    --enable-libopenjpeg\n    --enable-libopus\n    --enable-librubberband\n    --enable-libshine\n    --enable-libsnappy\n    --enable-libsoxr\n    --enable-libspeex\n    --enable-libtheora\n    --enable-libtwolame\n    --enable-libvidstab\n    --enable-libvmaf\n    --enable-libvo-amrwbenc\n    --enable-libvorbis\n    --enable-libvpx\n    --enable-libwebp\n    --enable-libx264\n    --enable-libx265\n    --enable-libxavs\n    --enable-libxml2\n    --enable-libxvid\n    --enable-libzimg\n    --enable-libzmq\n    --enable-libzvbi\n    --enable-version3\n    --pkg-config-flags=--static\n    --disable-ffplay\n\nExiting with exit code 0\n",
+    "file": "/path/to/NonvisualAudio/src/nonvisualaudio/resources/bin/darwin/ffmpeg: Mach-O 64-bit executable x86_64\n",
+    "lipo_archs": "x86_64",
+    "path": "/path/to/NonvisualAudio/src/nonvisualaudio/resources/bin/darwin/ffmpeg",
+    "proc_translated": "1",
+    "schema_version": 1,
+    "sha256": "b68f795f7fb4528daf697f57a2b6780846a1ae762a71907e994442ad103ee88f",
+    "target": "macos-x86_64-rosetta",
+    "version": "ffmpeg version 8.1-tessus  https://evermeet.cx/ffmpeg/  Copyright (c) 2000-2026 the FFmpeg developers\nbuilt with Apple clang version 17.0.0 (clang-1700.6.4.2)\nconfiguration: --cc=/usr/bin/clang --prefix=/opt/ffmpeg --extra-version=tessus --enable-avisynth --enable-fontconfig --enable-gpl --enable-libaom --enable-libass --enable-libbluray --enable-libdav1d --enable-libfreetype --enable-libgsm --enable-libharfbuzz --enable-libmodplug --enable-libmp3lame --enable-libmysofa --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenh264 --enable-libopenjpeg --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvmaf --enable-libvo-amrwbenc --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs --enable-libxml2 --enable-libxvid --enable-libzimg --enable-libzmq --enable-libzvbi --enable-version3 --pkg-config-flags=--static --disable-ffplay\nlibavutil      60. 26.100 / 60. 26.100\nlibavcodec     62. 28.100 / 62. 28.100\nlibavformat    62. 12.100 / 62. 12.100\nlibavdevice    62.  3.100 / 62.  3.100\nlibavfilter    11. 14.100 / 11. 14.100\nlibswscale      9.  5.100 /  9.  5.100\nlibswresample   6.  3.100 /  6.  3.100\n\nExiting with exit code 0\n"
+  },
+  "encoder_provenance": {
+    "archive_url": "https://evermeet.cx/ffmpeg/ffmpeg-8.1.zip",
+    "signature_url": "https://evermeet.cx/ffmpeg/ffmpeg-8.1.zip.sig",
+    "verification_date": "2026-09-08",
+    "verified_primary_fingerprint": "20F6EA3E0CFD6B4C53447A73476C4B611A660874"
+  },
+  "encoder_sha256": "b68f795f7fb4528daf697f57a2b6780846a1ae762a71907e994442ad103ee88f",
+  "files": {
+    "aiff_full_scale_4096.aiff": {
+      "channels": 2,
+      "codec": "pcm_s16be",
+      "container": "AIFF",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 44100,
+      "sha256": "90d93ca62ab6eb04ea14cbd891cdd09876adbd739599fa9c1498d9ee35c45501"
+    },
+    "flac_sine_4097.flac": {
+      "channels": 1,
+      "codec": "flac",
+      "container": "FLAC",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 48000,
+      "sha256": "5342981a3689225cb1270364f4a8186f8edad41febd8219efb3f850f7adad27c"
+    },
+    "m4a_antiphase_stereo.m4a": {
+      "channels": 2,
+      "codec": "aac",
+      "container": "M4A/AAC",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; FFmpeg 8.1-tessus",
+      "sample_rate": 48000,
+      "sha256": "6aeb26586f87a2be656078bdf3313647669746e3ff791ed7782919bad749d9b7"
+    },
+    "mp3_uncorrelated_stereo.mp3": {
+      "channels": 2,
+      "codec": "mp3",
+      "container": "MP3",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; FFmpeg 8.1-tessus",
+      "sample_rate": 44100,
+      "sha256": "1b8f93a4469713b20ea447e00afa7ff95db234aca78bb67eaeab92c60d39eb92"
+    },
+    "ogg_noise_two_windows.ogg": {
+      "channels": 1,
+      "codec": "vorbis",
+      "container": "OGG",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 96000,
+      "sha256": "127b1222a5d07ced0d377628364c53e8388a4fbcf177959b80f4fceb227c153b"
+    },
+    "opus_two_peaks.opus": {
+      "channels": 1,
+      "codec": "opus",
+      "container": "Opus",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; FFmpeg 8.1-tessus",
+      "sample_rate": 48000,
+      "sha256": "cee456d66fedb21d3938f51d6b8a4b8409c816e7a41d1ae430f1b749bc490e9a"
+    },
+    "wav_dynamics_exact.wav": {
+      "channels": 1,
+      "codec": "pcm_s16le",
+      "container": "WAV",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 8000,
+      "sha256": "c3a42a6a13a50fb5843b1f10dd6688e76b6d9f37fae50a8ae659900eee7dc109"
+    },
+    "wav_dynamics_minus_one.wav": {
+      "channels": 1,
+      "codec": "pcm_s16le",
+      "container": "WAV",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 8000,
+      "sha256": "28ecc331b352dc12b413a4e2bc9e61bd0416b7c009e220a1c3252aa5cd398804"
+    },
+    "wav_dynamics_plus_one.wav": {
+      "channels": 1,
+      "codec": "pcm_s16le",
+      "container": "WAV",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 8000,
+      "sha256": "45a0a02e13207a89e8392dd1a61bae93411a86f2cb9fa3904b5610e12f2e8037"
+    },
+    "wav_multichannel.wav": {
+      "channels": 4,
+      "codec": "pcm_s16le",
+      "container": "WAV",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 48000,
+      "sha256": "3503577a57c3e535aebb3bda5bdb7c0aa3e1c3c89006360309d29f42eaa7a098"
+    },
+    "wav_short_sine_4095.wav": {
+      "channels": 1,
+      "codec": "pcm_s16le",
+      "container": "WAV",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 8000,
+      "sha256": "0507cc836f1e60f4c5fdfd6324c21c71796129afa5e92f6460bb1e545b8402ad"
+    },
+    "wav_silence_2000.wav": {
+      "channels": 1,
+      "codec": "pcm_s16le",
+      "container": "WAV",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; soundfile 0.14.0 / libsndfile 1.2.2",
+      "sample_rate": 8000,
+      "sha256": "f9cb049e2c6f64284db73c45b84f359205f22110c784c33e99642faa86c7722b"
+    },
+    "wma_one_channel_resonance.wma": {
+      "channels": 2,
+      "codec": "wmav2",
+      "container": "WMA",
+      "provenance": "capture_analysis_baseline.py corpus_cases seed 20260815; FFmpeg 8.1-tessus",
+      "sample_rate": 48000,
+      "sha256": "af642cea36388d427d9b497df052e4a3e5b733c223288c5476c71e9c5070ee16"
+    }
+  },
+  "kind": "decoder-fixtures",
+  "schema_version": 1
+}

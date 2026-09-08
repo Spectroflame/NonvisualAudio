@@ -1,0 +1,30 @@
+{
+  "files": {
+    "corrupt.wav": {
+      "bytes": 24,
+      "sha256": "74a919c85c2bcb744a5a44238491f7ec34cebedf5afc0a739933c617fdd39431"
+    },
+    "empty.wav": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "long_header.wav": {
+      "bytes": 8234,
+      "sha256": "83b698d5806961692ae09a334388a40d0bc6611b448ea73f2121e1449c1ad06d"
+    },
+    "renamed.mp3": {
+      "bytes": 8234,
+      "sha256": "0507cc836f1e60f4c5fdfd6324c21c71796129afa5e92f6460bb1e545b8402ad"
+    },
+    "truncated.wav": {
+      "bytes": 44,
+      "sha256": "e604565fef5684883900f439e6e79dd7055d6731fff8e876fab2e9211832c382"
+    }
+  },
+  "kind": "error-fixtures",
+  "long_header_actual_frames": 4095,
+  "long_header_declared_seconds": 268435.45275,
+  "provenance": "fixed mutations of the inspected 44-byte PCM WAV header; no encoder invoked",
+  "schema_version": 1,
+  "source_sha256": "0507cc836f1e60f4c5fdfd6324c21c71796129afa5e92f6460bb1e545b8402ad"
+}

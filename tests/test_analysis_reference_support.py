@@ -86,6 +86,63 @@ def test_binary_checksum_failure_precedes_execution(monkeypatch, tmp_path):
         support.binary_identity(binary, "macos-arm64", expected_sha256="0" * 64)
 
 
+def fake_macos_tools(monkeypatch):
+    """Stand in for the host tools and echo paths exactly as they do."""
+    def tool_output(args):
+        if args[0] == "/usr/bin/file":
+            description = "Mach-O 64-bit executable arm64\n"
+            return description if "-b" in args else f"{args[-1]}: {description}"
+        if args[0] == "/usr/bin/lipo":
+            return "arm64\n"
+        return "ffmpeg version test\n"
+
+    monkeypatch.setattr(support.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(support.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr(support, "checked_text", tool_output)
+    monkeypatch.setattr(
+        support, "run_process",
+        lambda args: support.subprocess.CompletedProcess(args, 0, b"configuration:\n", b"ffmpeg version test\n"),
+    )
+
+
+@pytest.mark.parametrize("symlink", [False, True])
+def test_identity_never_contains_the_local_binary_directory(monkeypatch, tmp_path, symlink):
+    private = tmp_path / "private user"
+    private.mkdir()
+    binary = private / "released-arm64-ffmpeg"
+    binary.write_bytes(b"binary")
+    given = binary
+    if symlink:
+        given = tmp_path / "ffmpeg"
+        given.symlink_to(binary)
+    fake_macos_tools(monkeypatch)
+
+    identity = support.binary_identity(given, "macos-arm64")
+
+    assert identity["path"] == "/phase6a-reference/released-arm64-ffmpeg"
+    assert identity["file"] == "/phase6a-reference/released-arm64-ffmpeg: Mach-O 64-bit executable arm64\n"
+    assert str(tmp_path) not in json.dumps(identity)
+    support.validate_stored_identity(identity)
+
+
+def test_committed_identities_contain_only_neutral_paths():
+    fixtures = support.ROOT / "tests/fixtures"
+    documents = [
+        (path, key)
+        for pattern, key in (
+            ("analysis_targets/*/capture.json", "identity"),
+            ("analysis_audio/canonical/manifest.json", "decoder_identity"),
+            ("analysis_audio/decoder/manifest.json", "encoder_identity"),
+        )
+        for path in sorted(fixtures.glob(pattern))
+    ]
+    assert len(documents) == 4
+    for path, key in documents:
+        identity = support.load_object(path)[key]
+        for field in ("path", "file"):
+            assert identity[field].startswith(("/phase6a-reference/", "/path/to/NonvisualAudio/")), path
+
+
 def test_environment_approval_cannot_apply_to_a_later_os(tmp_path):
     approval = tmp_path / "approval.json"
     approval.write_text(json.dumps({"schema_version": 1, "approvals": [{

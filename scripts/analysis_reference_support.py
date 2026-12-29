@@ -22,6 +22,10 @@ from collections.abc import Iterator, Sequence
 ROOT = Path(__file__).resolve().parents[1]
 GOLD_SHA256 = "b68f795f7fb4528daf697f57a2b6780846a1ae762a71907e994442ad103ee88f"
 GOLD_TARGET = "macos-x86_64-rosetta"
+# Identities are committed to a public repository, so they must not reveal where
+# the binary was stored locally. The checksum identifies it; this stand-in stays
+# absolute because validate_stored_identity requires an absolute path.
+NEUTRAL_BINARY_DIRECTORY = "/phase6a-reference"
 TARGETS = {
     "macos-arm64": ("Darwin", "arm64"),
     GOLD_TARGET: ("Darwin", "x86_64"),
@@ -110,7 +114,9 @@ def binary_identity(path: Path, target: str, *, expected_sha256: str | None = No
         raise ValueError("FFmpeg checksum mismatch")
     if system != "Darwin":
         raise ValueError("native architecture evidence is not yet qualified for this target")
-    file_evidence = checked_text(["/usr/bin/file", str(path)])
+    resolved = path.resolve()
+    # Brief mode omits the path, which could otherwise satisfy the architecture check.
+    file_evidence = checked_text(["/usr/bin/file", "-b", str(resolved)])
     archs = checked_text(["/usr/bin/lipo", "-archs", str(path)]).strip()
     if archs != architecture or architecture not in file_evidence:
         raise ValueError("FFmpeg architecture mismatch; a single matching slice is required")
@@ -131,10 +137,11 @@ def binary_identity(path: Path, target: str, *, expected_sha256: str | None = No
         raise ValueError("FFmpeg build configuration evidence missing")
     if sha256(path) != digest:
         raise ValueError("FFmpeg changed during identity verification")
+    neutral_path = f"{NEUTRAL_BINARY_DIRECTORY}/{resolved.name}"
     return {
         "schema_version": 1, "target": target, "sha256": digest,
-        "architecture": architecture, "file": file_evidence, "lipo_archs": archs,
-        "proc_translated": translated, "path": str(path.resolve()),
+        "architecture": architecture, "file": f"{neutral_path}: {file_evidence}", "lipo_archs": archs,
+        "proc_translated": translated, "path": neutral_path,
         "version": version, "buildconf_stdout": build.stdout.decode("utf-8"),
         "buildconf_stderr": build.stderr.decode("utf-8"),
     }

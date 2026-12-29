@@ -39,3 +39,9 @@ src/nonvisualaudio/resources/bin/
 # Logs and temp
 *.log
 *.tmp
+
+# Internal working notes (kept locally, never published)
+/docs/
+/CLAUDE.md
+/AGENTS.md
+/AGENT_HANDOFF.md

@@ -21,10 +21,12 @@ tree contains zero network libraries.
   it were a single bounced file (ffmpeg's `concat` filter feeds loudness,
   dynamics, spectrum, and stereo analysis as a continuous stream), and
   a Cross-Track Consistency block flags how much per-track integrated
-  loudness varies and which track is loudest / quietest. The mode
-  resets to off on every launch so it cannot silently persist. When more
-  than five target files are added, the app asks whether to analyze them
-  separately or together in project mode
+  loudness varies and which track is loudest / quietest. If multichannel
+  files are combined with files that have a different channel count, the
+  overall crest factor, DR score, and frequency balance are taken from a
+  mono mix. The mode resets to off on every launch so it cannot silently
+  persist. When more than five target files are added, the app asks
+  whether to analyze them separately or together in project mode
 - **Splittable report**: a Choose Report Sections dialog lets the user
   enable only the blocks they want — only loudness, only frequency
   balance, only dynamics, etc. The selection is remembered between
@@ -51,9 +53,13 @@ tree contains zero network libraries.
   - Crest factor and simplified DR score — each value comes with a
     one-line plain-language explanation, and the dynamics verdict
     combines both crest *and* LRA so a heavily limited master with
-    intact transients is no longer falsely called "wide"
+    intact transients is no longer falsely called "wide". Both are
+    calculated for each channel (peak and RMS of that channel), not from
+    a mono sum, and then averaged over all channels that are not silent
   - Energy per frequency band (sub, bass, low-mid, mid, presence, upper
-    highs / "air")
+    highs / "air"), averaged by energy over the spectra of all channels,
+    so out-of-phase content does not cancel out (this also applies to the
+    spectral peaks below)
   - Narrow spectral peaks called out in exact Hz with a character note
     ("boxiness", "sibilance", "nasal or telephone-like character", etc.)
   - **Stereo image**: L/R correlation (mean + worst-block), mono level

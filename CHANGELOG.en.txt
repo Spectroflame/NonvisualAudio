@@ -2,19 +2,27 @@ NONVISUALAUDIO — VERSION 3.0.0 (not yet released)
 
 Bug fixes
 
-- Project mode with mixed sample rates: files are now converted to the
-  highest sample rate in the project before they are joined. Previously,
-  high frequencies were lost when a lower sample rate came first.
-- 16-bit files with mixed sample rates: loud peaks are no longer
-  clipped during conversion. The crest factor and dynamic range score
-  can therefore be higher now.
+- Project mode (mixed sample rates): inputs are converted to the highest
+  rate, so high frequencies are no longer lost. Loud peaks in 16-bit
+  files are no longer clipped in the process.
+- Stereo & multichannel: dynamics and frequency balance now measure all
+  channels instead of the mono sum (in projects and references too).
+  Out-of-phase content no longer cancels out.
+- Crest factor & dynamic range score: calculated per channel and
+  averaged over all channels that are not silent.
+- Compressed files: multichannel layouts such as 5.1(side) are
+  recognized correctly, and titles/comments no longer distort duration,
+  sample rate, or channel count.
+- Known exception: in project mode, mixed channel counts (e.g. 5.1 with
+  stereo) still use a mono mix for the overall dynamics and frequency
+  balance.
 
 Note on older reports
 
-- Overall values of projects (and reference projects) with mixed sample
-  rates are not directly comparable with older reports – analyze again
-  if needed. Individual results and projects with a single sample rate
-  are not affected.
+- Reports for mixed sample rates and for stereo and multichannel files
+  can differ in dynamics, bands, and recommendations — analyze again if
+  needed. Mono, LUFS, true peak, LRA, and stereo image remain unchanged,
+  except in projects with mixed sample rates or channel counts.
 
 
 NONVISUALAUDIO — VERSION 2.2.0

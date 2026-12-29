@@ -115,13 +115,20 @@ def _bit_depth_from_subtype(subtype: str | None) -> int | None:
 
 # ffmpeg stderr fragments we parse to recover (sample_rate, channels,
 # duration) without needing a separate ffprobe binary.
+# Only genuine "Stream #0:1[0x1](eng): Audio:" and "Duration:" lines count.
+# ffmpeg prints file tags before them, and a title or comment that merely
+# looks alike must not decide the duration or how the PCM is split.
 _FFMPEG_STREAM_RE = re.compile(
-    r"Audio:\s*[^,]+,\s*(\d+)\s*Hz,\s*([^,]+?)(?:,|$)",
-    re.IGNORECASE,
+    r"^[ \t]*Stream #\d+:\d+(?:\[0x[0-9a-f]+\])?(?:\([^)\r\n]*\))?: Audio:"
+    r"[^,\r\n]+,[ \t]*(\d+)[ \t]*Hz,[ \t]*([^,\r\n]+?)[ \t]*(?:,|\r?$)",
+    re.IGNORECASE | re.MULTILINE,
 )
+# The probed count sizes per-channel buffers, so an implausible one from a
+# damaged file is treated as unknown. The largest named layout has 24 channels.
+_MAX_CHANNELS = 64
 _FFMPEG_DURATION_RE = re.compile(
-    r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)",
-    re.IGNORECASE,
+    r"^[ \t]*Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)",
+    re.IGNORECASE | re.MULTILINE,
 )
 
 _CHANNEL_LAYOUT_COUNTS: dict[str, int] = {
@@ -139,6 +146,21 @@ _CHANNEL_LAYOUT_COUNTS: dict[str, int] = {
     "7.0": 7,
     "7.1": 8,
     "quad": 4,
+    "3.1": 4,
+    "3.1.2": 6,
+    "hexagonal": 6,
+    "5.1.2": 8,
+    "octagonal": 8,
+    "cube": 8,
+    "5.1.4": 10,
+    "7.1.2": 10,
+    "7.1.4": 12,
+    "7.2.3": 12,
+    "9.1.4": 14,
+    "9.1.6": 16,
+    "hexadecagonal": 16,
+    "22.2": 24,
+    "binaural": 2,
     "downmix": 2,
 }
 
@@ -148,10 +170,13 @@ def _parse_channel_layout(text: str) -> int:
     m = re.match(r"(\d+)\s*channels?", text)
     if m:
         try:
-            return max(1, int(m.group(1)))
+            count = max(1, int(m.group(1)))
         except ValueError:
-            pass
-    return _CHANNEL_LAYOUT_COUNTS.get(text, 0)
+            return 0
+        return count if count <= _MAX_CHANNELS else 0
+    # Variants such as "5.1(side)" only differ in speaker positions.
+    base = re.sub(r"\([^)]*\)$", "", text)
+    return _CHANNEL_LAYOUT_COUNTS.get(base, 0)
 
 
 def _probe_via_ffmpeg(
@@ -371,6 +396,15 @@ def _initial_buffer_frames(duration: float, sample_rate: int) -> int:
     return min(wanted, cap)
 
 
+def output_channel_args(decode_channels: int) -> list[str]:
+    """ffmpeg output options that yield ``decode_channels`` PCM channels.
+
+    Above two channels the source's own layout must stay: ``-ac 3`` for
+    instance means 2.1 to ffmpeg and would remix a 3.0 source.
+    """
+    return ["-ac", str(decode_channels)] if decode_channels <= 2 else []
+
+
 def _combined_pass_args(
     path: Path, sample_rate: int, decode_channels: int
 ) -> list[str]:
@@ -395,7 +429,7 @@ def _combined_pass_args(
         "-map", "[pcm]",
         "-f", "f32le",
         "-acodec", "pcm_f32le",
-        "-ac", str(decode_channels),
+        *output_channel_args(decode_channels),
         "-ar", str(sample_rate),
         "pipe:1",
         "-map", "[loud]",
@@ -565,28 +599,28 @@ def _ffmpeg_decode_with_loudness(
 class StreamingSinks:
     """Callbacks the streaming decoder pumps PCM chunks into.
 
-    ``feed_mono`` is invoked for every block of decoded audio. Mono inputs
-    pass through unchanged; stereo (and >2-channel) inputs are mixed down
-    inline so the sink always sees a 1-D float32 ndarray. Chunk size is
+    ``feed_frames`` is invoked for every block of decoded audio with a
+    float32 ndarray of shape ``(n, channels)``. The channels are never
+    mixed down here, because that would cancel out-of-phase content
+    before the analysers could measure it. Chunk size is
     decided by the underlying reader — ~1 MB for the ffmpeg pipe, ~1
     second for soundfile — and the sink must accept whatever cadence
     arrives.
 
     ``feed_stereo_optional`` is called only when the source is genuinely
     two-channel and the field is not ``None``. Pass ``None`` to opt out
-    of the stereo branch entirely; the decoder then skips the L/R
-    forwarding work but still produces the mono mixdown for ``feed_mono``.
+    of the stereo branch entirely; ``feed_frames`` is served either way.
 
     The dataclass exists so callers can hand bound methods of the Phase 1
     streamer classes straight in::
 
         sinks = StreamingSinks(
-            feed_mono=dynamics_streamer.feed,
+            feed_frames=dynamics_streamer.feed,
             feed_stereo_optional=stereo_streamer.feed,
         )
     """
 
-    feed_mono: Callable[[np.ndarray], None]
+    feed_frames: Callable[[np.ndarray], None]
     feed_stereo_optional: Callable[[np.ndarray], None] | None = None
 
 
@@ -604,9 +638,8 @@ class PcmChunkRouter:
     The pipe hands us arbitrary byte chunks, so a frame (one float32 per
     channel) can straddle a chunk boundary; the router keeps the sub-frame
     leftover between calls and re-prefixes it so every numpy view is
-    frame-aligned. Stereo streams are forwarded to the stereo sink (when
-    present) and mixed down inline for the mono sink — the exact behaviour
-    the batch decoder implements for fully-materialised buffers.
+    frame-aligned. Stereo streams additionally go to the stereo sink when
+    one is present.
     """
 
     def __init__(self, sinks: StreamingSinks, decode_channels: int) -> None:
@@ -625,15 +658,12 @@ class PcmChunkRouter:
         if usable_bytes == 0:
             return
         arr = np.frombuffer(data, dtype=np.float32, count=usable_bytes // 4)
-        if self._channels == 2:
-            stereo_arr = arr.reshape(-1, 2)
-            if self._do_stereo:
-                feed_stereo = self._sinks.feed_stereo_optional
-                assert feed_stereo is not None  # narrowed by _do_stereo
-                feed_stereo(stereo_arr)
-            self._sinks.feed_mono(stereo_arr.mean(axis=1, dtype=np.float32))
-        else:
-            self._sinks.feed_mono(arr)
+        frames = arr.reshape(-1, self._channels)
+        if self._do_stereo:
+            feed_stereo = self._sinks.feed_stereo_optional
+            assert feed_stereo is not None  # narrowed by _do_stereo
+            feed_stereo(frames)
+        self._sinks.feed_frames(frames)
 
 
 @dataclass(frozen=True)
@@ -735,28 +765,9 @@ def _try_streaming_soundfile(
             if block.size == 0:
                 continue
             if do_stereo:
-                # When channels == 2 the block is already (n, 2). The
-                # branching here is for forward-compat with hypothetical
-                # 2.1/quad sources that soundfile might one day return
-                # with a stereo subset request.
-                stereo_block = (
-                    np.ascontiguousarray(block[:, :2], dtype=np.float32)
-                    if block.shape[1] > 2
-                    else block
-                )
                 assert feed_stereo is not None  # narrowed by do_stereo
-                feed_stereo(stereo_block)
-                mono_block = stereo_block.mean(axis=1, dtype=np.float32)
-            elif block.shape[1] == 1:
-                # Mono source: drop the trivial second axis so the sink
-                # receives a flat (n,) array, matching the ffmpeg path.
-                mono_block = block[:, 0]
-            else:
-                # Multi-channel input we deliberately do not split. The
-                # mono mixdown averages across every channel — matches
-                # the batch ``_to_mono`` for the >2-channel case.
-                mono_block = block.mean(axis=1, dtype=np.float32)
-            sinks.feed_mono(mono_block)
+                feed_stereo(block)
+            sinks.feed_frames(block)
 
             frames_done += block.shape[0]
             if on_progress is not None and total_frames > 0:
@@ -825,7 +836,8 @@ def _ffmpeg_decode_with_loudness_streaming(
     """
     from nonvisualaudio.analysis.loudness import _parse as _parse_ebur128
 
-    decode_channels = 2 if channels == 2 else 1
+    # 0 = the probe could not tell the layout: let ffmpeg mix to mono.
+    decode_channels = max(1, channels)
     args = _combined_pass_args(path, sample_rate, decode_channels)
     _on_line = _combined_pass_progress_callback(duration, on_progress)
 
@@ -864,7 +876,7 @@ def decode_and_measure_streaming(
 
     Decodes ``path`` end-to-end without ever materialising the full PCM
     buffer in Python. Each chunk of decoded audio is handed to
-    ``sinks.feed_mono`` (always) and ``sinks.feed_stereo_optional``
+    ``sinks.feed_frames`` (always) and ``sinks.feed_stereo_optional``
     (only when the source is genuinely stereo and the field is not
     ``None``). The returned :class:`StreamingDecodeInfo` carries only
     the file's metadata — the samples are already inside the sinks.

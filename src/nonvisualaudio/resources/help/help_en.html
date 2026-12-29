@@ -301,11 +301,16 @@
 <dl>
   <dt>Crest factor (dB)</dt>
   <dd>
-    The difference between the peak and the RMS level of the file.
+    The difference between the peak and the RMS level.
     A sine wave has a crest factor of about 3 dB. Music typically
     sits between 6 dB (heavily compressed pop/metal) and 16 dB
     (classical, acoustic jazz). Dialogue and audiobooks usually
-    land around 10 to 14 dB.
+    land around 10 to 14 dB. For stereo and multichannel files, the
+    crest factor and DR score are calculated for each channel (peak and
+    RMS of that channel) and then averaged over all channels that are
+    not silent.
+    A channel counts as silent when its peak does not exceed minus
+    80 dBFS; if all channels are that quiet, all of them count.
   </dd>
   <dt>Dynamic range score (DR)</dt>
   <dd>
@@ -324,7 +329,9 @@
   reports the energy in each one. The report names the loudest
   band first and then expresses every other band as
   "X dB quieter", so you can compare by ear without picturing a
-  chart.
+  chart. For stereo and multichannel files, the spectrum of each
+  channel is measured and averaged by energy, so out-of-phase content
+  does not cancel out. This also applies to the spectral peaks.
 </p>
 <dl>
   <dt>Sub-bass (20 to 80 Hz)</dt>
@@ -557,7 +564,10 @@
   <li>Loudness, dynamics, and frequency balance are measured across
       every track as if the collection were one big bounced file.
       Loudness is computed via the ffmpeg concat filter feeding
-      ebur128 — exact, not an averaging approximation.</li>
+      ebur128 — exact, not an averaging approximation. If multichannel
+      files are combined with files that have a different channel
+      count, the crest factor, DR score, and frequency balance of the
+      whole project are taken from a mono mix.</li>
   <li>The report header reads "PROJECT" instead of "FILE INFO". The
       verdicts address the project directly ("The project is loud..."
       instead of "The file is loud...").</li>

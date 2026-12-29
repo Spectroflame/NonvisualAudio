@@ -1071,19 +1071,19 @@
                 "class": "nonvisualaudio.analysis.result.DynamicsMetrics",
                 "fields": {
                   "crest_factor_db": {
-                    "hex": "0x1.8051eb851eb85p+3",
+                    "hex": "0x1.70f5c28f5c28fp+3",
                     "type": "float"
                   },
                   "dr_score": {
-                    "hex": "0x1.8000000000000p+3",
+                    "hex": "0x1.7000000000000p+3",
                     "type": "float"
                   },
                   "peak_db": {
-                    "hex": "-0x1.95c28f5c28f5cp+2",
+                    "hex": "-0x1.deb851eb851ecp+1",
                     "type": "float"
                   },
                   "rms_db": {
-                    "hex": "-0x1.259999999999ap+4",
+                    "hex": "-0x1.ecccccccccccdp+3",
                     "type": "float"
                   }
                 },
@@ -1137,43 +1137,43 @@
                     "class": "nonvisualaudio.analysis.result.BandEnergies",
                     "fields": {
                       "air_db": {
-                        "hex": "-0x1.028f5c28f5c29p+1",
+                        "hex": "-0x1.0e147ae147ae1p+1",
                         "type": "float"
                       },
                       "air_high_db": {
-                        "hex": "-0x1.23d70a3d70a3dp+2",
+                        "hex": "-0x1.31eb851eb851fp+2",
                         "type": "float"
                       },
                       "air_low_db": {
-                        "hex": "-0x1.647ae147ae148p+2",
+                        "hex": "-0x1.60a3d70a3d70ap+2",
                         "type": "float"
                       },
                       "bass_db": {
-                        "hex": "-0x1.43851eb851eb8p+4",
+                        "hex": "-0x1.37ae147ae147bp+4",
                         "type": "float"
                       },
                       "bass_high_db": {
-                        "hex": "-0x1.7051eb851eb85p+4",
+                        "hex": "-0x1.5d47ae147ae14p+4",
                         "type": "float"
                       },
                       "bass_low_db": {
-                        "hex": "-0x1.7deb851eb851fp+4",
+                        "hex": "-0x1.81c28f5c28f5cp+4",
                         "type": "float"
                       },
                       "low_mid_db": {
-                        "hex": "-0x1.2733333333333p+4",
+                        "hex": "-0x1.27ae147ae147bp+4",
                         "type": "float"
                       },
                       "mid_db": {
-                        "hex": "-0x1.5f5c28f5c28f6p+3",
+                        "hex": "-0x1.5b851eb851eb8p+3",
                         "type": "float"
                       },
                       "presence_db": {
-                        "hex": "-0x1.747ae147ae148p+2",
+                        "hex": "-0x1.6ae147ae147aep+2",
                         "type": "float"
                       },
                       "sub_db": {
-                        "hex": "-0x1.8f33333333333p+4",
+                        "hex": "-0x1.8d70a3d70a3d7p+4",
                         "type": "float"
                       }
                     },
@@ -1185,81 +1185,25 @@
                         "class": "nonvisualaudio.analysis.result.SpectralPeak",
                         "fields": {
                           "frequency_hz": {
+                            "hex": "0x1.adfe666666666p+12",
+                            "type": "float"
+                          },
+                          "prominence_db": {
+                            "hex": "0x1.0b851eb851eb8p+2",
+                            "type": "float"
+                          }
+                        },
+                        "type": "dataclass"
+                      },
+                      {
+                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
+                        "fields": {
+                          "frequency_hz": {
                             "hex": "0x1.41a6666666666p+11",
                             "type": "float"
                           },
                           "prominence_db": {
-                            "hex": "0x1.6666666666666p+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.dc6cccccccccdp+10",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.4c28f5c28f5c3p+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.8fb6666666666p+12",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.399999999999ap+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.3180000000000p+12",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.247ae147ae148p+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.b966666666666p+8",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.1000000000000p+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.404cccccccccdp+10",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.08f5c28f5c28fp+2",
+                            "hex": "0x1.070a3d70a3d71p+2",
                             "type": "float"
                           }
                         },
@@ -1301,7 +1245,7 @@
             },
             "type": "dataclass"
           },
-          "report_text": "Analysis: mp3_uncorrelated_stereo.mp3\n\nFile Info\nFilename: mp3_uncorrelated_stereo.mp3.\nDuration: 0 seconds.\nSample rate: 44100 Hz.\nChannels: stereo.\n\nLoudness Summary\nIntegrated loudness: minus 70.0 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 3.2 dBTP.\nThe highest peak occurs at 0.2 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very quiet, leaving a great deal of headroom. Outside cinema mixes — where dialogue anchors around minus 27 LKFS — finished masters rarely sit this low.\n\nDynamics Summary\nCrest factor: 12.0 dB (difference between peaks and average level).\nDynamic range score: 12 (higher = more punch).\nDynamics read as compressed in level variation, though the transient peaks are still alive.\n\nFrequency Balance\nThe loudest band in this file is the air band (6 to 20 kHz).\nThe presence region (2 to 6 kHz) is 3.8 dB quieter.\nThe midrange (500 Hz to 2 kHz) is 9.0 dB quieter.\nThe low mids (250 to 500 Hz) are 16.4 dB quieter.\nThe bass (80 to 250 Hz) is 18.2 dB quieter.\nThe sub-bass (20 to 80 Hz) is 22.9 dB quieter — the quietest band in this file.\nTotal spread between loudest (air) and quietest (sub-bass) band: 22.9 dB.\n\nDetected 6 prominent spectral peaks:\nPeak 1: 441 Hz (low mids), about 4.2 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\nPeak 2: 1.3 kHz (midrange), about 4.1 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 3: 1.9 kHz (midrange), about 5.2 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 4: 2.6 kHz (presence), about 5.6 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 5: 4.9 kHz (presence), about 4.6 dB above the surrounding spectrum. Typically perceived as sibilance or presence emphasis.\nPeak 6: 6.4 kHz (air), about 4.9 dB above the surrounding spectrum. Typically perceived as sibilance and air sheen.\n\nOverall Assessment\nThis file sits in a moderate loudness and dynamics range, with a clearly treble-heavy tonal balance — the air band is 22.9 dB louder than the sub-bass.\n\nStereo Image\nL/R correlation: 0.02 (range minus 1 to plus 1; plus 1 is fully correlated, 0 is uncorrelated, minus 1 is out of phase).\nMono level drop: minus 2.9 dB (0 dB means the file sounds the same when summed to mono).\nSide-to-mid ratio: minus 0.1 dB (more negative means narrower; 0 dB or higher means very wide).\nThe stereo image is very wide or largely uncorrelated — on mono playback, some elements tend to move toward the speakers.\nMono compatibility looks acceptable, though a small level drop on mono playback is to be expected.\nThe stereo width is unusually large — stereo-widening effects or an accidental phase reversal are worth ruling out.\n\nPossible Action Options\nFor the low-midrange peak at 441 Hz, a cut of about 2.1 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nIf the nasal or telephone-like quality at 1.3 kHz bothers you, a cut of about 2.1 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nIf the nasal or telephone-like quality at 1.9 kHz bothers you, a cut of about 2.6 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nFor the bite or harshness at 2.6 kHz, a cut of about 2.8 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the sibilance near 4.9 kHz, a narrow notch with Q around 3 and a cut of about 2.3 dB is one place to start. On voices a de-esser tuned to this frequency tends to sound cleaner than a static EQ cut.\nFor the sibilance near 6.4 kHz, a narrow notch with Q around 3 and a cut of about 2.5 dB is one place to start. On voices a de-esser tuned to this frequency tends to sound cleaner than a static EQ cut.\nThe average L/R correlation is 0.02. A goniometer or mono-check pass can be worth a look — overly wide stereo effects or accidentally inverted channels are the usual suspects.\n"
+          "report_text": "Analysis: mp3_uncorrelated_stereo.mp3\n\nFile Info\nFilename: mp3_uncorrelated_stereo.mp3.\nDuration: 0 seconds.\nSample rate: 44100 Hz.\nChannels: stereo.\n\nLoudness Summary\nIntegrated loudness: minus 70.0 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 3.2 dBTP.\nThe highest peak occurs at 0.2 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very quiet, leaving a great deal of headroom. Outside cinema mixes — where dialogue anchors around minus 27 LKFS — finished masters rarely sit this low.\n\nDynamics Summary\nCrest factor: 11.5 dB (difference between peaks and average level).\nDynamic range score: 12 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the air band (6 to 20 kHz).\nThe presence region (2 to 6 kHz) is 3.6 dB quieter.\nThe midrange (500 Hz to 2 kHz) is 8.8 dB quieter.\nThe low mids (250 to 500 Hz) are 16.4 dB quieter.\nThe bass (80 to 250 Hz) is 17.4 dB quieter.\nThe sub-bass (20 to 80 Hz) is 22.7 dB quieter — the quietest band in this file.\nTotal spread between loudest (air) and quietest (sub-bass) band: 22.7 dB.\n\nDetected 2 prominent spectral peaks:\nPeak 1: 2.6 kHz (presence), about 4.1 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 2: 6.9 kHz (air), about 4.2 dB above the surrounding spectrum. Typically perceived as sibilance and air sheen.\n\nOverall Assessment\nThis file sits in a moderate loudness and dynamics range, with a clearly treble-heavy tonal balance — the air band is 22.7 dB louder than the sub-bass.\n\nStereo Image\nL/R correlation: 0.02 (range minus 1 to plus 1; plus 1 is fully correlated, 0 is uncorrelated, minus 1 is out of phase).\nMono level drop: minus 2.9 dB (0 dB means the file sounds the same when summed to mono).\nSide-to-mid ratio: minus 0.1 dB (more negative means narrower; 0 dB or higher means very wide).\nThe stereo image is very wide or largely uncorrelated — on mono playback, some elements tend to move toward the speakers.\nMono compatibility looks acceptable, though a small level drop on mono playback is to be expected.\nThe stereo width is unusually large — stereo-widening effects or an accidental phase reversal are worth ruling out.\n\nPossible Action Options\nFor the bite or harshness at 2.6 kHz, a cut of about 2.1 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the sibilance near 6.9 kHz, a narrow notch with Q around 3 and a cut of about 2.1 dB is one place to start. On voices a de-esser tuned to this frequency tends to sound cleaner than a static EQ cut.\nThe average L/R correlation is 0.02. A goniometer or mono-check pass can be worth a look — overly wide stereo effects or accidentally inverted channels are the usual suspects.\n"
         },
         "warnings": []
       },
@@ -1333,19 +1277,19 @@
                 "class": "nonvisualaudio.analysis.result.DynamicsMetrics",
                 "fields": {
                   "crest_factor_db": {
-                    "hex": "0x1.6b5c28f5c28f6p+4",
+                    "hex": "0x1.13d70a3d70a3dp+2",
                     "type": "float"
                   },
                   "dr_score": {
-                    "hex": "0x1.6b33333333333p+4",
+                    "hex": "0x1.1333333333333p+2",
                     "type": "float"
                   },
                   "peak_db": {
-                    "hex": "-0x1.fb5c28f5c28f6p+4",
+                    "hex": "-0x1.70a3d70a3d70ap-1",
                     "type": "float"
                   },
                   "rms_db": {
-                    "hex": "-0x1.b35c28f5c28f6p+5",
+                    "hex": "-0x1.41eb851eb851fp+2",
                     "type": "float"
                   }
                 },
@@ -1399,43 +1343,43 @@
                     "class": "nonvisualaudio.analysis.result.BandEnergies",
                     "fields": {
                       "air_db": {
-                        "hex": "-0x0.0p+0",
+                        "hex": "-0x1.e3eb851eb851fp+5",
                         "type": "float"
                       },
                       "air_high_db": {
-                        "hex": "-0x1.75c28f5c28f5cp-1",
+                        "hex": "-0x1.ee00000000000p+5",
                         "type": "float"
                       },
                       "air_low_db": {
-                        "hex": "-0x1.04ccccccccccdp+3",
+                        "hex": "-0x1.09eb851eb851fp+6",
                         "type": "float"
                       },
                       "bass_db": {
-                        "hex": "-0x1.93851eb851eb8p+5",
+                        "hex": "-0x1.33eb851eb851fp+6",
                         "type": "float"
                       },
                       "bass_high_db": {
-                        "hex": "-0x1.a9d70a3d70a3dp+5",
+                        "hex": "-0x1.39a3d70a3d70ap+6",
                         "type": "float"
                       },
                       "bass_low_db": {
-                        "hex": "-0x1.b4a3d70a3d70ap+5",
+                        "hex": "-0x1.4c51eb851eb85p+6",
                         "type": "float"
                       },
                       "low_mid_db": {
-                        "hex": "-0x1.ea66666666666p+5",
+                        "hex": "-0x1.1566666666666p+6",
                         "type": "float"
                       },
                       "mid_db": {
-                        "hex": "-0x1.2f51eb851eb85p+6",
+                        "hex": "-0x0.0p+0",
                         "type": "float"
                       },
                       "presence_db": {
-                        "hex": "-0x1.f2147ae147ae1p+4",
+                        "hex": "-0x1.ec7ae147ae148p+5",
                         "type": "float"
                       },
                       "sub_db": {
-                        "hex": "-0x1.86e147ae147aep+5",
+                        "hex": "-0x1.5b5c28f5c28f6p+6",
                         "type": "float"
                       }
                     },
@@ -1447,11 +1391,11 @@
                         "class": "nonvisualaudio.analysis.result.SpectralPeak",
                         "fields": {
                           "frequency_hz": {
-                            "hex": "0x1.3803333333333p+11",
+                            "hex": "0x1.f20cccccccccdp+9",
                             "type": "float"
                           },
                           "prominence_db": {
-                            "hex": "0x1.ca3d70a3d70a4p+2",
+                            "hex": "0x1.c63d70a3d70a4p+5",
                             "type": "float"
                           }
                         },
@@ -1461,67 +1405,11 @@
                         "class": "nonvisualaudio.analysis.result.SpectralPeak",
                         "fields": {
                           "frequency_hz": {
-                            "hex": "0x1.33a0000000000p+10",
+                            "hex": "0x1.7700000000000p+10",
                             "type": "float"
                           },
                           "prominence_db": {
-                            "hex": "0x1.7f5c28f5c28f6p+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.ef20000000000p+10",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.6e147ae147ae1p+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.b253333333333p+12",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.6cccccccccccdp+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.4240000000000p+9",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.3e147ae147ae1p+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.a5e6666666666p+9",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.20a3d70a3d70ap+2",
+                            "hex": "0x1.3b851eb851eb8p+2",
                             "type": "float"
                           }
                         },
@@ -1563,7 +1451,7 @@
             },
             "type": "dataclass"
           },
-          "report_text": "Analysis: m4a_antiphase_stereo.m4a\n\nFile Info\nFilename: m4a_antiphase_stereo.m4a.\nDuration: 0 seconds.\nSample rate: 48000 Hz.\nChannels: stereo.\n\nLoudness Summary\nIntegrated loudness: minus 70.0 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 0.7 dBTP.\nThe highest peak occurs at 0.1 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very quiet, leaving a great deal of headroom. Outside cinema mixes — where dialogue anchors around minus 27 LKFS — finished masters rarely sit this low.\nTrue peak is close to full scale.\n\nDynamics Summary\nCrest factor: 22.7 dB (difference between peaks and average level).\nDynamic range score: 23 (higher = more punch).\nDynamics read as compressed in level variation, though the transient peaks are still alive.\n\nFrequency Balance\nThe loudest band in this file is the air band (6 to 20 kHz).\nThe presence region (2 to 6 kHz) is 31.1 dB quieter.\nThe sub-bass (20 to 80 Hz) is 48.9 dB quieter.\nThe bass (80 to 250 Hz) is 50.4 dB quieter.\nThe low mids (250 to 500 Hz) are 61.3 dB quieter — the quietest band in this file.\nEffectively silent (below minus 70 dB): midrange.\nTotal spread between loudest (air) and quietest (low mids) band: 61.3 dB.\n\nDetected 6 prominent spectral peaks:\nPeak 1: 644 Hz (midrange), about 5.0 dB above the surrounding spectrum. Typically perceived as cardboard or hollow colouration.\nPeak 2: 844 Hz (midrange), about 4.5 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 3: 1.2 kHz (midrange), about 6.0 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 4: 2.0 kHz (midrange), about 5.7 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 5: 2.5 kHz (presence), about 7.2 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 6: 6.9 kHz (air), about 5.7 dB above the surrounding spectrum. Typically perceived as sibilance and air sheen.\n\nOverall Assessment\nThis file sits in a moderate loudness and dynamics range, with a clearly treble-heavy tonal balance — the air band is 75.8 dB louder than the midrange.\n\nStereo Image\nL/R correlation: minus 1.00 (range minus 1 to plus 1; plus 1 is fully correlated, 0 is uncorrelated, minus 1 is out of phase).\nMono level drop: minus 73.8 dB (0 dB means the file sounds the same when summed to mono).\nSide-to-mid ratio: 73.8 dB (more negative means narrower; 0 dB or higher means very wide).\nLeft and right are pushing against each other. On mono playback, large parts of the signal tend to cancel out.\nMono compatibility looks problematic: summing to mono drops the level noticeably and can make some elements disappear.\nThe stereo width is unusually large — stereo-widening effects or an accidental phase reversal are worth ruling out.\n\nPossible Action Options\nA ceiling around minus 1 dBTP is a common safer target if intersample clipping on lossy playback is a concern. In most brickwall limiters this is the Ceiling or Output Level parameter.\nThe peak at 644 Hz sits in the hollow, cardboard range. A cut of about 2.5 dB with Q around 1.5 tends to be a safe starting point. If it's actually a room resonance, the same EQ usually carries over to other material recorded in that room.\nThe peak at 844 Hz sits in the hollow, cardboard range. A cut of about 2.3 dB with Q around 1.5 tends to be a safe starting point. If it's actually a room resonance, the same EQ usually carries over to other material recorded in that room.\nIf the nasal or telephone-like quality at 1.2 kHz bothers you, a cut of about 3.0 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nIf the nasal or telephone-like quality at 2.0 kHz bothers you, a cut of about 2.9 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nFor the bite or harshness at 2.5 kHz, a cut of about 3.6 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the sibilance near 6.9 kHz, a narrow notch with Q around 3 and a cut of about 2.9 dB is one place to start. On voices a de-esser tuned to this frequency tends to sound cleaner than a static EQ cut.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\nThe average L/R correlation is minus 1.00. A goniometer or mono-check pass can be worth a look — overly wide stereo effects or accidentally inverted channels are the usual suspects.\nSumming to mono drops the level by about minus 73.8 dB. On mono playback systems (smart speakers, phones, AM radio) parts of the mix may end up quieter or disappear. Possible angles: reducing side-channel content, or shifting wide elements further toward the centre.\n"
+          "report_text": "Analysis: m4a_antiphase_stereo.m4a\n\nFile Info\nFilename: m4a_antiphase_stereo.m4a.\nDuration: 0 seconds.\nSample rate: 48000 Hz.\nChannels: stereo.\n\nLoudness Summary\nIntegrated loudness: minus 70.0 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 0.7 dBTP.\nThe highest peak occurs at 0.1 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very quiet, leaving a great deal of headroom. Outside cinema mixes — where dialogue anchors around minus 27 LKFS — finished masters rarely sit this low.\nTrue peak is close to full scale.\n\nDynamics Summary\nCrest factor: 4.3 dB (difference between peaks and average level).\nDynamic range score: 4 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the midrange (500 Hz to 2 kHz).\nThe air band (6 to 20 kHz) is 60.5 dB quieter.\nThe presence region (2 to 6 kHz) is 61.6 dB quieter.\nThe low mids (250 to 500 Hz) are 69.3 dB quieter — the quietest band in this file.\nEffectively silent (below minus 70 dB): bass, sub-bass.\nTotal spread between loudest (midrange) and quietest (low mids) band: 69.3 dB.\n\nDetected 2 prominent spectral peaks:\nPeak 1: 996 Hz (midrange), about 56.8 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 2: 1.5 kHz (midrange), about 4.9 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\n\nOverall Assessment\nThis file sits in a moderate loudness and dynamics range, with a clearly midrange-heavy tonal balance — the midrange is 86.8 dB louder than the sub-bass.\n\nStereo Image\nL/R correlation: minus 1.00 (range minus 1 to plus 1; plus 1 is fully correlated, 0 is uncorrelated, minus 1 is out of phase).\nMono level drop: minus 73.8 dB (0 dB means the file sounds the same when summed to mono).\nSide-to-mid ratio: 73.8 dB (more negative means narrower; 0 dB or higher means very wide).\nLeft and right are pushing against each other. On mono playback, large parts of the signal tend to cancel out.\nMono compatibility looks problematic: summing to mono drops the level noticeably and can make some elements disappear.\nThe stereo width is unusually large — stereo-widening effects or an accidental phase reversal are worth ruling out.\n\nPossible Action Options\nA ceiling around minus 1 dBTP is a common safer target if intersample clipping on lossy playback is a concern. In most brickwall limiters this is the Ceiling or Output Level parameter.\nThe peak at 996 Hz sits in the hollow, cardboard range. A cut of about 4.0 dB with Q around 1.5 tends to be a safe starting point. If it's actually a room resonance, the same EQ usually carries over to other material recorded in that room.\nIf the nasal or telephone-like quality at 1.5 kHz bothers you, a cut of about 2.5 dB with Q around 1.5 is one option. This region is very audible, so small steps and frequent A/B comparisons usually pay off.\nIf a touch more clarity and air would help, a small shelf around 2 dB above 8 kHz is one place to start.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\nThe average L/R correlation is minus 1.00. A goniometer or mono-check pass can be worth a look — overly wide stereo effects or accidentally inverted channels are the usual suspects.\nSumming to mono drops the level by about minus 73.8 dB. On mono playback systems (smart speakers, phones, AM radio) parts of the mix may end up quieter or disappear. Possible angles: reducing side-channel content, or shifting wide elements further toward the centre.\n"
         },
         "warnings": []
       },
@@ -1797,19 +1685,19 @@
                 "class": "nonvisualaudio.analysis.result.DynamicsMetrics",
                 "fields": {
                   "crest_factor_db": {
-                    "hex": "0x1.3f5c28f5c28f6p+2",
+                    "hex": "0x1.19eb851eb851fp+3",
                     "type": "float"
                   },
                   "dr_score": {
-                    "hex": "0x1.4000000000000p+2",
+                    "hex": "0x1.199999999999ap+3",
                     "type": "float"
                   },
                   "peak_db": {
-                    "hex": "-0x1.15c28f5c28f5cp+3",
+                    "hex": "-0x1.8666666666666p+1",
                     "type": "float"
                   },
                   "rms_db": {
-                    "hex": "-0x1.b570a3d70a3d7p+3",
+                    "hex": "-0x1.551eb851eb852p+3",
                     "type": "float"
                   }
                 },
@@ -1863,35 +1751,35 @@
                     "class": "nonvisualaudio.analysis.result.BandEnergies",
                     "fields": {
                       "air_db": {
-                        "hex": "-0x1.5428f5c28f5c3p+4",
+                        "hex": "-0x1.52e147ae147aep+4",
                         "type": "float"
                       },
                       "air_high_db": {
-                        "hex": "-0x1.6ab851eb851ecp+4",
+                        "hex": "-0x1.691eb851eb852p+4",
                         "type": "float"
                       },
                       "air_low_db": {
-                        "hex": "-0x1.ad47ae147ae14p+4",
+                        "hex": "-0x1.aca3d70a3d70ap+4",
                         "type": "float"
                       },
                       "bass_db": {
-                        "hex": "-0x1.3deb851eb851fp+5",
+                        "hex": "-0x1.3f0a3d70a3d71p+5",
                         "type": "float"
                       },
                       "bass_high_db": {
-                        "hex": "-0x1.4947ae147ae14p+5",
+                        "hex": "-0x1.4f47ae147ae14p+5",
                         "type": "float"
                       },
                       "bass_low_db": {
-                        "hex": "-0x1.72ccccccccccdp+5",
+                        "hex": "-0x1.6a147ae147ae1p+5",
                         "type": "float"
                       },
                       "low_mid_db": {
-                        "hex": "-0x1.3733333333333p+5",
+                        "hex": "-0x1.34ccccccccccdp+5",
                         "type": "float"
                       },
                       "mid_db": {
-                        "hex": "-0x1.f11eb851eb852p+4",
+                        "hex": "-0x1.eca3d70a3d70ap+4",
                         "type": "float"
                       },
                       "presence_db": {
@@ -1899,7 +1787,7 @@
                         "type": "float"
                       },
                       "sub_db": {
-                        "hex": "-0x1.7dae147ae147bp+5",
+                        "hex": "-0x1.7866666666666p+5",
                         "type": "float"
                       }
                     },
@@ -1915,35 +1803,7 @@
                             "type": "float"
                           },
                           "prominence_db": {
-                            "hex": "0x1.84b851eb851ecp+5",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.7fc999999999ap+12",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.399999999999ap+2",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.82b3333333333p+8",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.099999999999ap+2",
+                            "hex": "0x1.88e147ae147aep+5",
                             "type": "float"
                           }
                         },
@@ -1985,7 +1845,7 @@
             },
             "type": "dataclass"
           },
-          "report_text": "Analysis: wma_one_channel_resonance.wma\n\nFile Info\nFilename: wma_one_channel_resonance.wma.\nDuration: 0 seconds.\nSample rate: 48000 Hz.\nChannels: stereo.\n\nLoudness Summary\nIntegrated loudness: minus 4.6 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 3.0 dBTP.\nThe highest peak occurs at 0.3 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very loud and is most likely heavily limited.\n\nDynamics Summary\nCrest factor: 5.0 dB (difference between peaks and average level).\nDynamic range score: 5 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the presence region (2 to 6 kHz).\nThe air band (6 to 20 kHz) is 21.2 dB quieter.\nThe midrange (500 Hz to 2 kHz) is 31.0 dB quieter.\nThe low mids (250 to 500 Hz) are 38.9 dB quieter.\nThe bass (80 to 250 Hz) is 39.7 dB quieter.\nThe sub-bass (20 to 80 Hz) is 47.7 dB quieter — the quietest band in this file.\nTotal spread between loudest (presence) and quietest (sub-bass) band: 47.7 dB.\n\nDetected 3 prominent spectral peaks:\nPeak 1: 387 Hz (low mids), about 4.2 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\nPeak 2: 2.4 kHz (presence), about 48.6 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 3: 6.1 kHz (air), about 4.9 dB above the surrounding spectrum. Typically perceived as sibilance and air sheen.\n\nOverall Assessment\nThis reads as a loud, compressed master with little remaining headroom, with a clearly presence-heavy tonal balance — the presence region is 47.7 dB louder than the sub-bass.\n\nStereo Image\nL/R correlation: 0.01 (range minus 1 to plus 1; plus 1 is fully correlated, 0 is uncorrelated, minus 1 is out of phase).\nMono level drop: minus 3.0 dB (0 dB means the file sounds the same when summed to mono).\nSide-to-mid ratio: 0.0 dB (more negative means narrower; 0 dB or higher means very wide).\nThe stereo image is very wide or largely uncorrelated — on mono playback, some elements tend to move toward the speakers.\nMono compatibility looks problematic: summing to mono drops the level noticeably and can make some elements disappear.\nThe stereo width is unusually large — stereo-widening effects or an accidental phase reversal are worth ruling out.\n\nPossible Action Options\nIf the target platform allows it, it can be worth easing off the limiting a touch to give some dynamic range back.\nFor the low-midrange peak at 387 Hz, a cut of about 2.1 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nFor the bite or harshness at 2.4 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the sibilance near 6.1 kHz, a narrow notch with Q around 3 and a cut of about 2.5 dB is one place to start. On voices a de-esser tuned to this frequency tends to sound cleaner than a static EQ cut.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\nThe average L/R correlation is 0.01. A goniometer or mono-check pass can be worth a look — overly wide stereo effects or accidentally inverted channels are the usual suspects.\nSumming to mono drops the level by about minus 3.0 dB. On mono playback systems (smart speakers, phones, AM radio) parts of the mix may end up quieter or disappear. Possible angles: reducing side-channel content, or shifting wide elements further toward the centre.\n"
+          "report_text": "Analysis: wma_one_channel_resonance.wma\n\nFile Info\nFilename: wma_one_channel_resonance.wma.\nDuration: 0 seconds.\nSample rate: 48000 Hz.\nChannels: stereo.\n\nLoudness Summary\nIntegrated loudness: minus 4.6 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 3.0 dBTP.\nThe highest peak occurs at 0.3 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very loud and is most likely heavily limited.\n\nDynamics Summary\nCrest factor: 8.8 dB (difference between peaks and average level).\nDynamic range score: 9 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the presence region (2 to 6 kHz).\nThe air band (6 to 20 kHz) is 21.1 dB quieter.\nThe midrange (500 Hz to 2 kHz) is 30.8 dB quieter.\nThe low mids (250 to 500 Hz) are 38.6 dB quieter.\nThe bass (80 to 250 Hz) is 39.8 dB quieter.\nThe sub-bass (20 to 80 Hz) is 47.0 dB quieter — the quietest band in this file.\nTotal spread between loudest (presence) and quietest (sub-bass) band: 47.0 dB.\n\nDetected 1 prominent spectral peak:\nPeak 1: 2.4 kHz (presence), about 49.1 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\n\nOverall Assessment\nThis reads as a loud, compressed master with little remaining headroom, with a clearly presence-heavy tonal balance — the presence region is 47.0 dB louder than the sub-bass.\n\nStereo Image\nL/R correlation: 0.01 (range minus 1 to plus 1; plus 1 is fully correlated, 0 is uncorrelated, minus 1 is out of phase).\nMono level drop: minus 3.0 dB (0 dB means the file sounds the same when summed to mono).\nSide-to-mid ratio: 0.0 dB (more negative means narrower; 0 dB or higher means very wide).\nThe stereo image is very wide or largely uncorrelated — on mono playback, some elements tend to move toward the speakers.\nMono compatibility looks problematic: summing to mono drops the level noticeably and can make some elements disappear.\nThe stereo width is unusually large — stereo-widening effects or an accidental phase reversal are worth ruling out.\n\nPossible Action Options\nIf the target platform allows it, it can be worth easing off the limiting a touch to give some dynamic range back.\nFor the bite or harshness at 2.4 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\nThe average L/R correlation is 0.01. A goniometer or mono-check pass can be worth a look — overly wide stereo effects or accidentally inverted channels are the usual suspects.\nSumming to mono drops the level by about minus 3.0 dB. On mono playback systems (smart speakers, phones, AM radio) parts of the mix may end up quieter or disappear. Possible angles: reducing side-channel content, or shifting wide elements further toward the centre.\n"
         },
         "warnings": []
       },
@@ -2017,19 +1877,19 @@
                 "class": "nonvisualaudio.analysis.result.DynamicsMetrics",
                 "fields": {
                   "crest_factor_db": {
-                    "hex": "0x1.3c28f5c28f5c3p+2",
+                    "hex": "0x1.8147ae147ae14p+1",
                     "type": "float"
                   },
                   "dr_score": {
-                    "hex": "0x1.399999999999ap+2",
+                    "hex": "0x1.8000000000000p+1",
                     "type": "float"
                   },
                   "peak_db": {
-                    "hex": "-0x1.2147ae147ae14p+4",
+                    "hex": "-0x1.bf5c28f5c28f6p+3",
                     "type": "float"
                   },
                   "rms_db": {
-                    "hex": "-0x1.7051eb851eb85p+4",
+                    "hex": "-0x1.0fd70a3d70a3dp+4",
                     "type": "float"
                   }
                 },
@@ -2087,11 +1947,11 @@
                         "type": "float"
                       },
                       "air_high_db": {
-                        "hex": "-0x1.5ef5c28f5c28fp+6",
+                        "hex": "-0x1.5f1eb851eb852p+6",
                         "type": "float"
                       },
                       "air_low_db": {
-                        "hex": "-0x1.7033333333333p+6",
+                        "hex": "-0x1.6feb851eb851fp+6",
                         "type": "float"
                       },
                       "bass_db": {
@@ -2115,11 +1975,11 @@
                         "type": "float"
                       },
                       "presence_db": {
-                        "hex": "-0x1.6feb851eb851fp+6",
+                        "hex": "-0x1.701eb851eb852p+6",
                         "type": "float"
                       },
                       "sub_db": {
-                        "hex": "-0x1.92b851eb851ecp+5",
+                        "hex": "-0x1.930a3d70a3d71p+5",
                         "type": "float"
                       }
                     },
@@ -2135,7 +1995,7 @@
                             "type": "float"
                           },
                           "prominence_db": {
-                            "hex": "0x1.3651eb851eb85p+6",
+                            "hex": "0x1.3628f5c28f5c3p+6",
                             "type": "float"
                           }
                         },
@@ -2149,7 +2009,7 @@
                             "type": "float"
                           },
                           "prominence_db": {
-                            "hex": "0x1.7aa3d70a3d70ap+5",
+                            "hex": "0x1.7ab851eb851ecp+5",
                             "type": "float"
                           }
                         },
@@ -2177,21 +2037,7 @@
                             "type": "float"
                           },
                           "prominence_db": {
-                            "hex": "0x1.8fae147ae147bp+3",
-                            "type": "float"
-                          }
-                        },
-                        "type": "dataclass"
-                      },
-                      {
-                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                        "fields": {
-                          "frequency_hz": {
-                            "hex": "0x1.4996666666666p+11",
-                            "type": "float"
-                          },
-                          "prominence_db": {
-                            "hex": "0x1.51eb851eb851fp+3",
+                            "hex": "0x1.88a3d70a3d70ap+3",
                             "type": "float"
                           }
                         },
@@ -2206,6 +2052,20 @@
                           },
                           "prominence_db": {
                             "hex": "0x1.4fae147ae147bp+3",
+                            "type": "float"
+                          }
+                        },
+                        "type": "dataclass"
+                      },
+                      {
+                        "class": "nonvisualaudio.analysis.result.SpectralPeak",
+                        "fields": {
+                          "frequency_hz": {
+                            "hex": "0x1.4996666666666p+11",
+                            "type": "float"
+                          },
+                          "prominence_db": {
+                            "hex": "0x1.4b33333333333p+3",
                             "type": "float"
                           }
                         },
@@ -2244,7 +2104,7 @@
             },
             "type": "dataclass"
           },
-          "report_text": "Analysis: wav_multichannel.wav\n\nFile Info\nFilename: wav_multichannel.wav.\nDuration: 0 seconds.\nSample rate: 48000 Hz.\nBit depth: 16 bit.\nChannels: 4 channels.\n\nLoudness Summary\nIntegrated loudness: minus 70.0 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 14.0 dBTP.\nThe highest peak occurs at 0.1 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very quiet, leaving a great deal of headroom. Outside cinema mixes — where dialogue anchors around minus 27 LKFS — finished masters rarely sit this low.\n\nDynamics Summary\nCrest factor: 4.9 dB (difference between peaks and average level).\nDynamic range score: 5 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the bass (80 to 250 Hz).\nThe low mids (250 to 500 Hz) are 3.0 dB quieter.\nThe midrange (500 Hz to 2 kHz) is 3.0 dB quieter.\nThe sub-bass (20 to 80 Hz) is 47.3 dB quieter — the quietest band in this file.\nEffectively silent (below minus 70 dB): air, presence.\nTotal spread between loudest (bass) and quietest (sub-bass) band: 47.3 dB.\n\nDetected 6 prominent spectral peaks:\nPeak 1: 117 Hz (bass), about 10.5 dB above the surrounding spectrum. Typically perceived as fullness or bloom.\nPeak 2: 223 Hz (bass), about 28.6 dB above the surrounding spectrum. Typically perceived as warmth, sometimes muddiness if excessive.\nPeak 3: 445 Hz (low mids), about 47.3 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\nPeak 4: 879 Hz (midrange), about 77.6 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 5: 2.6 kHz (presence), about 10.6 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 6: 3.8 kHz (presence), about 12.5 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\n\nOverall Assessment\nThis file sits in a moderate loudness and dynamics range, with a clearly bass-heavy tonal balance — the bass is 89.0 dB louder than the presence region.\n\nStereo Image\nNo stereo measurement is available for this file. The stereo image analysis does not apply here.\n\nPossible Action Options\nFor the low-bass buildup at 117 Hz, a cut of about 4.0 dB at that frequency with Q around 1.5 (roughly an octave wide) is a reasonable starting point. That tends to tighten the low end without thinning it out overall.\nIf the spot at 223 Hz sounds muddy, a cut of about 4.0 dB at that frequency with a medium Q of about 1.5 is one place to start. Worth A/B-ing the change so warmth doesn't go missing.\nFor the low-midrange peak at 445 Hz, a cut of about 4.0 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nThe peak at 879 Hz sits in the hollow, cardboard range. A cut of about 4.0 dB with Q around 1.5 tends to be a safe starting point. If it's actually a room resonance, the same EQ usually carries over to other material recorded in that room.\nFor the bite or harshness at 2.6 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the bite or harshness at 3.8 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nIf a touch more clarity and air would help, a small shelf around 2 dB above 8 kHz is one place to start.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\n"
+          "report_text": "Analysis: wav_multichannel.wav\n\nFile Info\nFilename: wav_multichannel.wav.\nDuration: 0 seconds.\nSample rate: 48000 Hz.\nBit depth: 16 bit.\nChannels: 4 channels.\n\nLoudness Summary\nIntegrated loudness: minus 70.0 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 14.0 dBTP.\nThe highest peak occurs at 0.1 seconds.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nThat is very narrow — typical of heavily limited material.\nThe file reads as very quiet, leaving a great deal of headroom. Outside cinema mixes — where dialogue anchors around minus 27 LKFS — finished masters rarely sit this low.\n\nDynamics Summary\nCrest factor: 3.0 dB (difference between peaks and average level).\nDynamic range score: 3 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nThe loudest band in this file is the bass (80 to 250 Hz).\nThe low mids (250 to 500 Hz) are 3.0 dB quieter.\nThe midrange (500 Hz to 2 kHz) is 3.0 dB quieter.\nThe sub-bass (20 to 80 Hz) is 47.4 dB quieter — the quietest band in this file.\nEffectively silent (below minus 70 dB): air, presence.\nTotal spread between loudest (bass) and quietest (sub-bass) band: 47.4 dB.\n\nDetected 6 prominent spectral peaks:\nPeak 1: 117 Hz (bass), about 10.5 dB above the surrounding spectrum. Typically perceived as fullness or bloom.\nPeak 2: 223 Hz (bass), about 28.6 dB above the surrounding spectrum. Typically perceived as warmth, sometimes muddiness if excessive.\nPeak 3: 445 Hz (low mids), about 47.3 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\nPeak 4: 879 Hz (midrange), about 77.5 dB above the surrounding spectrum. Typically perceived as nasal or telephone-like character.\nPeak 5: 2.6 kHz (presence), about 10.3 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\nPeak 6: 3.8 kHz (presence), about 12.3 dB above the surrounding spectrum. Typically perceived as bite, edge, or harshness on voices.\n\nOverall Assessment\nThis file sits in a moderate loudness and dynamics range, with a clearly bass-heavy tonal balance — the bass is 89.0 dB louder than the presence region.\n\nStereo Image\nNo stereo measurement is available for this file. The stereo image analysis does not apply here.\n\nPossible Action Options\nFor the low-bass buildup at 117 Hz, a cut of about 4.0 dB at that frequency with Q around 1.5 (roughly an octave wide) is a reasonable starting point. That tends to tighten the low end without thinning it out overall.\nIf the spot at 223 Hz sounds muddy, a cut of about 4.0 dB at that frequency with a medium Q of about 1.5 is one place to start. Worth A/B-ing the change so warmth doesn't go missing.\nFor the low-midrange peak at 445 Hz, a cut of about 4.0 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nThe peak at 879 Hz sits in the hollow, cardboard range. A cut of about 4.0 dB with Q around 1.5 tends to be a safe starting point. If it's actually a room resonance, the same EQ usually carries over to other material recorded in that room.\nFor the bite or harshness at 2.6 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nFor the bite or harshness at 3.8 kHz, a cut of about 4.0 dB with Q around 1.5 is a possible move. On voices a dynamic EQ often works better than a static cut, because this range tends to only get harsh on the loudest syllables.\nIf a touch more clarity and air would help, a small shelf around 2 dB above 8 kHz is one place to start.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\n"
         },
         "warnings": []
       },

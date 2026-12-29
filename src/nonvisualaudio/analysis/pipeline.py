@@ -59,25 +59,27 @@ class _StreamerSet:
     """The three Phase 1 streamers wired up as decoder sinks.
 
     Built by the decoder's sinks factory once the stream's sample rate
-    is known. ``feed_mono`` fans each mono chunk out to dynamics and
-    spectrum; the stereo streamer is attached as the optional stereo
-    sink only for genuinely two-channel sources, so for mono input its
-    ``finalize`` returns the same is_stereo=False sentinel the batch
-    ``compute_stereo(None, sr)`` produced.
+    is known. ``feed_frames`` fans each chunk, with all its channels, out
+    to dynamics and spectrum; the stereo streamer is attached as the
+    optional stereo sink only for genuinely two-channel sources, so for
+    mono input its ``finalize`` returns the same is_stereo=False sentinel
+    the batch ``compute_stereo(None, sr)`` produced.
     """
 
     def __init__(self, sample_rate: int, channels: int) -> None:
-        self.dynamics = DynamicsStreamer(sample_rate)
-        self.spectrum = SpectrumStreamer(sample_rate)
+        # 0 = the probe could not tell; the decoder then delivers mono.
+        frame_channels = max(1, channels)
+        self.dynamics = DynamicsStreamer(sample_rate, frame_channels)
+        self.spectrum = SpectrumStreamer(sample_rate, frame_channels)
         self.stereo = StereoStreamer(sample_rate)
         self.sinks = StreamingSinks(
-            feed_mono=self._feed_mono,
+            feed_frames=self._feed_frames,
             feed_stereo_optional=(
                 self.stereo.feed if channels == 2 else None
             ),
         )
 
-    def _feed_mono(self, chunk) -> None:  # noqa: ANN001 — np.ndarray, hot path
+    def _feed_frames(self, chunk) -> None:  # noqa: ANN001 — np.ndarray, hot path
         self.dynamics.feed(chunk)
         self.spectrum.feed(chunk)
 

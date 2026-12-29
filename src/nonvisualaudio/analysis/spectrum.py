@@ -7,6 +7,11 @@ Produces:
 Peaks are detected as bins that exceed a smoothed-neighborhood estimate by
 at least ``PEAK_PROMINENCE_DB``. This gives us specific frequencies to cite
 in the natural-language report ("a buildup around 480 Hz").
+
+Multi-channel input is transformed channel by channel and the power
+spectra are averaged. A mono mixdown before the transform would cancel
+out-of-phase content, so wide material would read too quiet and tones
+that are opposed between left and right would go missing.
 """
 
 from __future__ import annotations
@@ -202,11 +207,12 @@ def _find_peaks_db(freqs: np.ndarray, psd: np.ndarray) -> tuple[SpectralPeak, ..
 
 
 def compute_spectrum(samples: np.ndarray, sample_rate: int) -> SpectrumMetrics:
+    """Measure mono ``(n,)`` or multi-channel ``(n, channels)`` samples."""
     if samples.size == 0 or sample_rate <= 0:
         return _silent_spectrum()
 
-    nperseg = 4096 if samples.size >= 4096 else samples.size
-    freqs, psd = _welch_psd(
+    nperseg = min(4096, samples.shape[0])
+    freqs, psd = _channel_mean_psd(
         samples.astype(np.float64, copy=False), sample_rate, nperseg
     )
 
@@ -276,6 +282,19 @@ def _welch_psd(
     psd = psd_sum / n_segments
     freqs = np.fft.rfftfreq(nperseg, d=1.0 / sample_rate)
     return freqs, psd
+
+
+def _channel_mean_psd(
+    samples: np.ndarray, sample_rate: int, nperseg: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return the Welch PSD averaged over the channels of ``samples``."""
+    frames = samples.reshape(samples.shape[0], -1)
+    channels = frames.shape[1]
+    psd_sum = np.zeros(nperseg // 2 + 1, dtype=np.float64)
+    for channel in range(channels):
+        freqs, psd = _welch_psd(frames[:, channel], sample_rate, nperseg)
+        psd_sum += psd
+    return freqs, psd_sum / channels
 
 
 def _silent_spectrum() -> SpectrumMetrics:
@@ -348,17 +367,21 @@ class SpectrumStreamer:
     The buffer is by definition small there, so RAM is not a concern.
     """
 
-    def __init__(self, sample_rate: int) -> None:
+    def __init__(self, sample_rate: int, channels: int = 1) -> None:
         self.sample_rate = sample_rate
+        self._channels = channels
         self._nperseg = _STREAMER_NPERSEG
         self._hop = _STREAMER_HOP
         self._window = _periodic_hann_window(self._nperseg)
         self._rfft = np.fft.rfft
         # Density-scaling normaliser. scipy.welch with
         # ``scaling="density"`` divides each segment's |FFT|² by
-        # ``fs * sum(window²)``; we match that exactly.
+        # ``fs * sum(window²)``; we match that exactly. The channel count
+        # is folded in so ``_psd_sum`` is already a mean over the channels.
         self._win_norm = (
-            float(sample_rate) * float(np.sum(self._window * self._window))
+            float(sample_rate)
+            * float(np.sum(self._window * self._window))
+            * channels
             if sample_rate > 0
             else 1.0
         )
@@ -367,7 +390,7 @@ class SpectrumStreamer:
         self._n_segments = 0
         # Unprocessed tail of the input stream, kept in float64 so the
         # next feed can window it without re-promotion.
-        self._carry = np.zeros(0, dtype=np.float64)
+        self._carry = np.zeros((0, channels), dtype=np.float64)
         self._total_samples = 0
         # When we never see a full segment, the entire input lives here
         # and ``finalize`` runs the small-input fallback on it.
@@ -375,18 +398,23 @@ class SpectrumStreamer:
         self._got_full_segment = False
 
     def feed(self, chunk: np.ndarray) -> None:
-        """Consume one mono PCM chunk."""
+        """Consume one PCM chunk of shape ``(n, channels)``.
+
+        Mono streamers also take ``(n,)``. Any other shape raises
+        ``ValueError`` because it would mix up the channels.
+        """
         if chunk.size == 0:
             return
-        if chunk.ndim != 1:
-            chunk = chunk.reshape(-1)
+        if (chunk.shape[1] if chunk.ndim == 2 else 1) != self._channels:
+            raise ValueError("chunk does not match the channel count")
+        chunk = chunk.reshape(-1, self._channels)
         if self.sample_rate <= 0:
             # Match compute_spectrum, which returns the silent sentinel
             # for invalid sample rates.
             self._total_samples += chunk.shape[0]
             return
         x_f64 = chunk.astype(np.float64, copy=False)
-        self._total_samples += x_f64.size
+        self._total_samples += x_f64.shape[0]
 
         if not self._got_full_segment:
             # Hold a copy so the caller's chunk memory can be freed.
@@ -402,15 +430,16 @@ class SpectrumStreamer:
         start = 0
         n_samples = buf.shape[0]
         while start + self._nperseg <= n_samples:
-            seg = buf[start:start + self._nperseg] * self._window
-            X = self._rfft(seg)
-            psd = (X * np.conj(X)).real
-            # One-sided correction: scipy.welch doubles all bins except
-            # DC (0) and Nyquist (last) when ``return_onesided=True``.
-            if psd.size >= 3:
-                psd[1:-1] *= 2.0
-            psd /= self._win_norm
-            self._psd_sum += psd
+            for channel in range(self._channels):
+                seg = buf[start:start + self._nperseg, channel] * self._window
+                X = self._rfft(seg)
+                psd = (X * np.conj(X)).real
+                # One-sided correction: scipy.welch doubles all bins except
+                # DC (0) and Nyquist (last) when ``return_onesided=True``.
+                if psd.size >= 3:
+                    psd[1:-1] *= 2.0
+                psd /= self._win_norm
+                self._psd_sum += psd
             self._n_segments += 1
             start += self._hop
 
@@ -422,7 +451,7 @@ class SpectrumStreamer:
         # Save the unprocessed tail — at most ``nperseg - hop`` samples
         # behind a complete segment, plus whatever didn't fit at all.
         if start >= n_samples:
-            self._carry = np.zeros(0, dtype=np.float64)
+            self._carry = np.zeros((0, self._channels), dtype=np.float64)
         else:
             self._carry = buf[start:].copy()
 
@@ -433,7 +462,7 @@ class SpectrumStreamer:
 
         if self._n_segments == 0:
             # Sub-nperseg input: replicate the batch path exactly.
-            # ``compute_spectrum`` uses ``nperseg = samples.size`` and
+            # ``compute_spectrum`` uses the frame count as ``nperseg`` and
             # runs Welch on the whole buffer in one shot. The buffer is
             # tiny (< 4096 samples) so memory is not a concern.
             if not self._sub_segment_chunks:
@@ -445,8 +474,9 @@ class SpectrumStreamer:
             )
             if samples.size == 0:
                 return _silent_spectrum()
-            nperseg = samples.size
-            freqs, psd = _welch_psd(samples, self.sample_rate, nperseg)
+            freqs, psd = _channel_mean_psd(
+                samples, self.sample_rate, samples.shape[0]
+            )
             return _spectrum_from_psd(freqs, psd)
 
         # Average across all segments seen so far. scipy.welch divides

@@ -71,19 +71,23 @@ class _RecordingSink:
     """
 
     def __init__(self) -> None:
-        self.mono_chunks: list[np.ndarray] = []
+        self.frame_chunks: list[np.ndarray] = []
         self.stereo_chunks: list[np.ndarray] = []
 
-    def feed_mono(self, chunk: np.ndarray) -> None:
-        self.mono_chunks.append(np.asarray(chunk, dtype=np.float32).copy())
+    def feed_frames(self, chunk: np.ndarray) -> None:
+        self.frame_chunks.append(np.asarray(chunk, dtype=np.float32).copy())
 
     def feed_stereo(self, chunk: np.ndarray) -> None:
         self.stereo_chunks.append(np.asarray(chunk, dtype=np.float32).copy())
 
+    def assemble_frames(self) -> np.ndarray:
+        return np.concatenate(self.frame_chunks, axis=0)
+
     def assemble_mono(self) -> np.ndarray:
-        if not self.mono_chunks:
-            return np.zeros(0, dtype=np.float32)
-        return np.concatenate(self.mono_chunks)
+        """The samples of a mono source; fails if several channels arrived."""
+        frames = self.assemble_frames()
+        assert frames.shape[1] == 1
+        return frames[:, 0]
 
     def assemble_stereo(self) -> np.ndarray | None:
         if not self.stereo_chunks:
@@ -168,7 +172,7 @@ def test_streaming_sf_mono_pcm_matches_batch(tmp_path: Path) -> None:
 
     batch_decoded, batch_loud = decode_and_measure(wav)
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     info, streamed_loud = decode_and_measure_streaming(wav, sinks)
 
     assert isinstance(info, StreamingDecodeInfo)
@@ -192,16 +196,15 @@ def test_streaming_sf_mono_pcm_matches_batch(tmp_path: Path) -> None:
 
 
 def test_streaming_sf_stereo_pcm_matches_batch(tmp_path: Path) -> None:
-    """Stereo WAV: stereo + mono mixdown both have to match the batch
-    decoder bit-for-bit. The mono mixdown is computed by averaging
-    axis=1 in float32 — same operation in both paths, so bit-exact."""
+    """Stereo WAV: both sinks must receive the two channels unmixed and
+    bit-identical to the batch decoder's stereo buffer."""
     wav = tmp_path / "stereo.wav"
     _write_wav_stereo(wav, SR, 2.0)
 
     batch_decoded, batch_loud = decode_and_measure(wav)
     rec = _RecordingSink()
     sinks = StreamingSinks(
-        feed_mono=rec.feed_mono, feed_stereo_optional=rec.feed_stereo
+        feed_frames=rec.feed_frames, feed_stereo_optional=rec.feed_stereo
     )
     info, streamed_loud = decode_and_measure_streaming(wav, sinks)
 
@@ -212,29 +215,26 @@ def test_streaming_sf_stereo_pcm_matches_batch(tmp_path: Path) -> None:
     assert streamed_stereo.shape == batch_decoded.stereo_samples.shape
     assert np.array_equal(streamed_stereo, batch_decoded.stereo_samples)
 
-    streamed_mono = rec.assemble_mono()
-    assert streamed_mono.shape == batch_decoded.samples.shape
-    assert np.array_equal(streamed_mono, batch_decoded.samples)
+    assert np.array_equal(rec.assemble_frames(), batch_decoded.stereo_samples)
 
     assert streamed_loud == batch_loud
 
 
 def test_streaming_sf_skips_stereo_when_no_sink_provided(tmp_path: Path) -> None:
     """When ``feed_stereo_optional`` is ``None`` the decoder still has to
-    deliver the mono mixdown — but it must not blow up trying to call a
-    sink it does not have, and it must not allocate stereo storage we
-    are not going to consume."""
+    deliver both channels to ``feed_frames`` — but it must not blow up
+    trying to call a sink it does not have, and it must not allocate
+    stereo storage we are not going to consume."""
     wav = tmp_path / "stereo.wav"
-    _, expected_mono = _write_wav_stereo(wav, SR, 1.0)
+    expected_stereo, _ = _write_wav_stereo(wav, SR, 1.0)
 
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)  # no stereo
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)  # no stereo
     info, _loud = decode_and_measure_streaming(wav, sinks)
 
     assert info.channels == 2  # source is stereo
     assert rec.stereo_chunks == []  # but we opted out of the L/R branch
-    streamed_mono = rec.assemble_mono()
-    assert np.array_equal(streamed_mono, expected_mono)
+    assert np.array_equal(rec.assemble_frames(), expected_stereo)
 
 
 def test_streaming_sf_progress_callback_fires(tmp_path: Path) -> None:
@@ -246,7 +246,7 @@ def test_streaming_sf_progress_callback_fires(tmp_path: Path) -> None:
 
     events: list[tuple[int, str]] = []
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     decode_and_measure_streaming(
         wav, sinks, on_progress=lambda pct, key: events.append((pct, key))
     )
@@ -277,7 +277,7 @@ def test_streaming_sf_chunks_arrive_in_order(tmp_path: Path) -> None:
     expected = sf.read(str(wav), dtype="float32", always_2d=False)[0]
 
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     decode_and_measure_streaming(wav, sinks)
     assert np.array_equal(rec.assemble_mono(), expected)
     # Strict monotonicity holds for the rounded ramp too — verify the
@@ -306,7 +306,7 @@ def test_streaming_ffmpeg_mono_matches_batch(tmp_path: Path) -> None:
         wav, sr, channels, duration, None
     )
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     info, streamed_loud = _ffmpeg_decode_with_loudness_streaming(
         wav, sr, channels, duration, sinks, None
     )
@@ -333,7 +333,7 @@ def test_streaming_ffmpeg_stereo_matches_batch(tmp_path: Path) -> None:
 
     rec = _RecordingSink()
     sinks = StreamingSinks(
-        feed_mono=rec.feed_mono, feed_stereo_optional=rec.feed_stereo
+        feed_frames=rec.feed_frames, feed_stereo_optional=rec.feed_stereo
     )
     info, streamed_loud = _ffmpeg_decode_with_loudness_streaming(
         wav, sr, channels, duration, sinks, None
@@ -345,7 +345,7 @@ def test_streaming_ffmpeg_stereo_matches_batch(tmp_path: Path) -> None:
     assert batch_decoded.stereo_samples is not None
     assert streamed_stereo.shape == batch_decoded.stereo_samples.shape
     assert np.array_equal(streamed_stereo, batch_decoded.stereo_samples)
-    assert np.array_equal(rec.assemble_mono(), batch_decoded.samples)
+    assert np.array_equal(rec.assemble_frames(), batch_decoded.stereo_samples)
     assert streamed_loud == batch_loud
 
 
@@ -359,7 +359,7 @@ def test_streaming_ffmpeg_progress_callback_fires(tmp_path: Path) -> None:
 
     events: list[tuple[int, str]] = []
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     _ffmpeg_decode_with_loudness_streaming(
         wav,
         sr,
@@ -394,11 +394,11 @@ def test_streaming_pipeline_matches_batch_pipeline_mono(tmp_path: Path) -> None:
     dyn_streamer = DynamicsStreamer(SR)
     spec_streamer = SpectrumStreamer(SR)
 
-    def feed_mono(chunk: np.ndarray) -> None:
+    def feed_frames(chunk: np.ndarray) -> None:
         dyn_streamer.feed(chunk)
         spec_streamer.feed(chunk)
 
-    sinks = StreamingSinks(feed_mono=feed_mono)
+    sinks = StreamingSinks(feed_frames=feed_frames)
     decode_and_measure_streaming(wav, sinks)
 
     streamed_dyn = dyn_streamer.finalize()
@@ -435,15 +435,15 @@ def test_streaming_pipeline_matches_batch_pipeline_stereo(tmp_path: Path) -> Non
     _write_wav_stereo(wav, SR, 3.0)
 
     batch_decoded, _batch_loud = decode_and_measure(wav)
-    batch_dyn = compute_dynamics(batch_decoded.samples, SR)
-    batch_spec = compute_spectrum(batch_decoded.samples, SR)
+    batch_dyn = compute_dynamics(batch_decoded.stereo_samples, SR)
+    batch_spec = compute_spectrum(batch_decoded.stereo_samples, SR)
     batch_stereo = compute_stereo(batch_decoded.stereo_samples, SR)
 
-    dyn_streamer = DynamicsStreamer(SR)
-    spec_streamer = SpectrumStreamer(SR)
+    dyn_streamer = DynamicsStreamer(SR, 2)
+    spec_streamer = SpectrumStreamer(SR, 2)
     stereo_streamer = StereoStreamer(SR)
 
-    def feed_mono(chunk: np.ndarray) -> None:
+    def feed_frames(chunk: np.ndarray) -> None:
         dyn_streamer.feed(chunk)
         spec_streamer.feed(chunk)
 
@@ -451,7 +451,7 @@ def test_streaming_pipeline_matches_batch_pipeline_stereo(tmp_path: Path) -> Non
         stereo_streamer.feed(chunk)
 
     sinks = StreamingSinks(
-        feed_mono=feed_mono, feed_stereo_optional=feed_stereo
+        feed_frames=feed_frames, feed_stereo_optional=feed_stereo
     )
     decode_and_measure_streaming(wav, sinks)
 
@@ -512,15 +512,15 @@ def test_streaming_path_does_not_break_legacy_decode_and_measure(tmp_path: Path)
     _write_wav_mono(wav, SR, 0.5)
 
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     decode_and_measure_streaming(wav, sinks)
 
     batch_decoded, _loud = decode_and_measure(wav)
     assert np.array_equal(rec.assemble_mono(), batch_decoded.samples)
 
 
-def test_streaming_sinks_only_requires_feed_mono(tmp_path: Path) -> None:
-    """``StreamingSinks(feed_mono=...)`` with the default ``None`` for
+def test_streaming_sinks_only_requires_feed_frames(tmp_path: Path) -> None:
+    """``StreamingSinks(feed_frames=...)`` with the default ``None`` for
     the stereo field must be a complete, valid sink. Catches the
     regression where a code path expected the stereo field to exist as
     a callable.
@@ -528,12 +528,12 @@ def test_streaming_sinks_only_requires_feed_mono(tmp_path: Path) -> None:
     wav = tmp_path / "stereo.wav"
     _write_wav_stereo(wav, SR, 0.5)
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     assert sinks.feed_stereo_optional is None
     info, _ = decode_and_measure_streaming(wav, sinks)
     assert info.channels == 2
     assert rec.stereo_chunks == []
-    assert rec.mono_chunks  # mono mixdown was still produced
+    assert rec.assemble_frames().shape[1] == 2
 
 
 def test_streaming_decode_info_dataclass_is_frozen() -> None:
@@ -569,11 +569,11 @@ def test_streaming_mono_does_not_call_stereo_sink(tmp_path: Path) -> None:
         )
 
     sinks = StreamingSinks(
-        feed_mono=rec.feed_mono, feed_stereo_optional=feed_stereo
+        feed_frames=rec.feed_frames, feed_stereo_optional=feed_stereo
     )
     info, _ = decode_and_measure_streaming(wav, sinks)
     assert info.channels == 1
-    assert rec.mono_chunks  # something arrived on the mono path
+    assert rec.frame_chunks  # something arrived on the frames path
 
 
 def test_streaming_handles_short_under_one_block(tmp_path: Path) -> None:
@@ -586,7 +586,7 @@ def test_streaming_handles_short_under_one_block(tmp_path: Path) -> None:
     batch_decoded, batch_loud = decode_and_measure(wav)
 
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     _info, loud = decode_and_measure_streaming(wav, sinks)
     assert np.array_equal(rec.assemble_mono(), batch_decoded.samples)
     assert loud == batch_loud
@@ -602,7 +602,7 @@ def test_streaming_at_44100_sample_rate_matches_batch(tmp_path: Path) -> None:
     _write_wav_mono(wav, sr, 1.5)
     batch_decoded, batch_loud = decode_and_measure(wav)
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
     info, loud = decode_and_measure_streaming(wav, sinks)
     assert info.sample_rate == sr
     assert np.array_equal(rec.assemble_mono(), batch_decoded.samples)
@@ -619,22 +619,22 @@ def test_streaming_sinks_factory_gets_probed_params(tmp_path: Path) -> None:
     (sample_rate, channels), before any chunk is fed — and the chunks it
     then receives must match the batch decoder's PCM bit-for-bit."""
     wav = tmp_path / "stereo.wav"
-    stereo_round, mono_round = _write_wav_stereo(wav, SR, 1.5)
+    stereo_round, _ = _write_wav_stereo(wav, SR, 1.5)
 
     factory_calls: list[tuple[int, int]] = []
     rec = _RecordingSink()
 
     def _factory(sample_rate: int, channels: int) -> StreamingSinks:
         factory_calls.append((sample_rate, channels))
-        assert not rec.mono_chunks, "factory must run before the first chunk"
+        assert not rec.frame_chunks, "factory must run before the first chunk"
         return StreamingSinks(
-            feed_mono=rec.feed_mono, feed_stereo_optional=rec.feed_stereo
+            feed_frames=rec.feed_frames, feed_stereo_optional=rec.feed_stereo
         )
 
     info, _loud = decode_and_measure_streaming(wav, sinks_factory=_factory)
     assert factory_calls == [(SR, 2)]
     assert info.channels == 2
-    assert np.array_equal(rec.assemble_mono(), mono_round)
+    assert np.array_equal(rec.assemble_frames(), stereo_round)
     assert np.array_equal(rec.assemble_stereo(), stereo_round)
 
 
@@ -642,7 +642,7 @@ def test_streaming_requires_exactly_one_sinks_argument(tmp_path: Path) -> None:
     wav = tmp_path / "mono.wav"
     _write_wav_mono(wav, SR, 0.25)
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
 
     with pytest.raises(ValueError):
         decode_and_measure_streaming(wav)
@@ -665,8 +665,8 @@ def test_streaming_cancel_aborts_before_feeding(tmp_path: Path) -> None:
     c = Cancellation()
     c.cancel()
     rec = _RecordingSink()
-    sinks = StreamingSinks(feed_mono=rec.feed_mono)
+    sinks = StreamingSinks(feed_frames=rec.feed_frames)
 
     with pytest.raises(CancelledError):
         decode_and_measure_streaming(wav, sinks, cancel=c)
-    assert rec.mono_chunks == []
+    assert rec.frame_chunks == []

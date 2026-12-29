@@ -317,11 +317,16 @@
 <dl>
   <dt>Crest-Faktor (dB)</dt>
   <dd>
-    Die Differenz zwischen Spitzenwert und RMS-Pegel der Datei. Eine
+    Die Differenz zwischen Spitzenwert und RMS-Pegel. Eine
     Sinuswelle hat rund 3 dB. Musik liegt typisch zwischen 6 dB
     (stark komprimierter Pop bzw. Metal) und 16 dB (Klassik,
     akustischer Jazz). Dialog und Hörbücher bewegen sich meist
-    zwischen 10 und 14 dB.
+    zwischen 10 und 14 dB. Bei Stereo- und Mehrkanaldateien werden
+    Crest-Faktor und Dynamik-Score für jeden Kanal einzeln berechnet
+    (Spitze und RMS desselben Kanals) und dann über alle Kanäle
+    gemittelt, die nicht still sind.
+    Als still gilt ein Kanal, dessen Spitze minus 80 dBFS nicht
+    überschreitet; sind alle Kanäle so leise, zählen alle.
   </dd>
   <dt>Dynamik-Score (DR)</dt>
   <dd>
@@ -340,7 +345,10 @@
   Energie in jedem davon. Der Report nennt zuerst das lauteste Band
   als Anker, jedes andere Band wird als „X dB leiser" formuliert —
   so lässt sich die Balance akustisch vergleichen, ohne sich ein
-  Diagramm vorzustellen.
+  Diagramm vorzustellen. Bei Stereo- und Mehrkanaldateien wird das
+  Spektrum jedes Kanals gemessen und energetisch gemittelt, sodass sich
+  gegenphasige Anteile nicht auslöschen. Das gilt auch für die
+  Spektral-Resonanzen.
 </p>
 <dl>
   <dt>Subbass (20 bis 80 Hz)</dt>
@@ -581,7 +589,10 @@
       hinweg gemessen, als wäre die Sammlung eine einzige große
       Datei. Die Lautheit wird dabei via ffmpeg-Concat-Filter direkt
       aus den zusammengeschalteten Audio-Streams berechnet — also
-      ohne Genauigkeitsverlust durch Mittelwert-Annäherungen.</li>
+      ohne Genauigkeitsverlust durch Mittelwert-Annäherungen. Treffen
+      Mehrkanaldateien auf Dateien mit anderer Kanalzahl, werden
+      Crest-Faktor, Dynamik-Score und Frequenzbalance des
+      Gesamtprojekts aus einem Mono-Mix ermittelt.</li>
   <li>Im Report-Header steht „Projekt" statt „Datei-Info". Die
       Verdikte sprechen das Projekt direkt an („Das Projekt ist
       laut..." statt „Die Datei ist laut...").</li>

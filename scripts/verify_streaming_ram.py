@@ -82,10 +82,9 @@ if mode == "streaming":
 elif mode == "batch":
     decoded, loudness = decode_and_measure({wav!r})
     stereo = compute_stereo(decoded.stereo_samples, decoded.sample_rate)
-    from dataclasses import replace
-    decoded = replace(decoded, stereo_samples=None)
-    dynamics = compute_dynamics(decoded.samples, decoded.sample_rate)
-    spectrum = compute_spectrum(decoded.samples, decoded.sample_rate)
+    # The synthetic file is stereo; measure its channels like the pipeline.
+    dynamics = compute_dynamics(decoded.stereo_samples, decoded.sample_rate)
+    spectrum = compute_spectrum(decoded.stereo_samples, decoded.sample_rate)
 print("{CHILD_MARKER}" + str(memory.peak_rss_bytes()))
 """
 

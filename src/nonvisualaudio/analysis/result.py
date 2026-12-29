@@ -24,10 +24,10 @@ class LoudnessMetrics:
 
 @dataclass(frozen=True)
 class DynamicsMetrics:
-    peak_db: float                 # sample peak, dBFS
-    rms_db: float                  # overall RMS, dBFS
-    crest_factor_db: float         # peak - rms (dB)
-    dr_score: float                # simplified TT-DR
+    peak_db: float                 # highest sample peak, dBFS
+    rms_db: float                  # RMS over all channels, dBFS
+    crest_factor_db: float         # peak - rms per channel, averaged (dB)
+    dr_score: float                # simplified TT-DR, channel average
 
 
 @dataclass(frozen=True)

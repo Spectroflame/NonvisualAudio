@@ -2,20 +2,28 @@ NONVISUALAUDIO — VERSION 3.0.0 (noch nicht veröffentlicht)
 
 Fehlerbehebungen
 
-- Projektmodus mit gemischten Abtastraten: Dateien werden vor dem
-  Zusammenfügen jetzt auf die höchste Abtastrate des Projekts
-  umgerechnet. Zuvor gingen Höhen verloren, wenn eine niedrigere
-  Abtastrate zuerst kam.
-- 16-Bit-Dateien bei gemischten Abtastraten: Laute Spitzen werden beim
-  Umrechnen nicht mehr gekappt. Crest-Faktor und Dynamik-Score können
-  deshalb jetzt höher ausfallen.
+- Projektmodus (gemischte Abtastraten): Eingaben werden auf die höchste
+  Rate umgerechnet, damit keine Höhen mehr verloren gehen. Bei
+  16-Bit-Dateien werden laute Spitzen dabei nicht mehr gekappt.
+- Stereo & Mehrkanal: Dynamik und Frequenzbalance messen nun alle Kanäle
+  statt der Monosumme (auch in Projekten und Referenzen). Gegenphasige
+  Anteile löschen sich nicht mehr aus.
+- Crest-Faktor & Dynamik-Score: Werden pro Kanal berechnet und über alle
+  nicht stillen Kanäle gemittelt.
+- Komprimierte Dateien: Mehrkanal-Layouts wie 5.1(side) werden korrekt
+  erkannt, und Titel/Kommentare verfälschen Dauer, Abtastrate oder
+  Kanalzahl nicht mehr.
+- Bekannte Ausnahme: Im Projektmodus nutzen gemischte Kanalzahlen (z. B.
+  5.1 mit Stereo) für Gesamt-Dynamik und -Frequenzbalance weiterhin einen
+  Mono-Mix.
 
 Hinweis zu älteren Berichten
 
-- Gesamtwerte von Projekten (und Referenz-Projekten) mit gemischten
-  Abtastraten sind nicht direkt mit älteren Berichten vergleichbar –
-  bei Bedarf neu analysieren. Einzelergebnisse und Projekte mit
-  einheitlicher Abtastrate sind nicht betroffen.
+- Berichte für gemischte Abtastraten sowie Stereo- und Mehrkanaldateien
+  können sich bei Dynamik, Bändern und Empfehlungen ändern — bei Bedarf
+  neu analysieren. Mono, LUFS, True Peak, LRA und Stereobild bleiben
+  unverändert, außer in Projekten mit gemischten Abtastraten oder
+  Kanalzahlen.
 
 
 NONVISUALAUDIO — VERSION 2.2.0

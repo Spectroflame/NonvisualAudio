@@ -24,14 +24,13 @@ DECODER = baseline.ROOT / "tests/fixtures/analysis_audio/decoder"
 
 
 def analyze_pcm(samples: np.ndarray, sample_rate: int, chunk_size: int) -> dict:
-    dynamics = baseline.DynamicsStreamer(sample_rate)
-    spectrum = baseline.SpectrumStreamer(sample_rate)
+    dynamics = baseline.DynamicsStreamer(sample_rate, samples.shape[1])
+    spectrum = baseline.SpectrumStreamer(sample_rate, samples.shape[1])
     stereo = baseline.StereoStreamer(sample_rate)
     for start in range(0, samples.shape[0], chunk_size):
         block = samples[start:start + chunk_size]
-        mono = block.mean(axis=1, dtype=np.float32)
-        dynamics.feed(mono)
-        spectrum.feed(mono)
+        dynamics.feed(block)
+        spectrum.feed(block)
         if samples.shape[1] == 2:
             stereo.feed(block)
     return {

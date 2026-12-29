@@ -6,7 +6,7 @@ returns the same metrics the 2.1 batch pipeline produced — decode via
 ``compute_spectrum`` on the materialised buffers. The Phase 1 streamer
 unit tests already pin streamer-vs-batch equivalence per analyser; this
 file covers the wiring: factory construction with the real sample rate,
-mono fan-out to two streamers, the stereo sink only for genuinely
+fan-out of all channels to two streamers, the stereo sink only for genuinely
 two-channel sources, and the FileInfo metadata.
 
 All tests need ffmpeg (loudness runs through ebur128 in both paths) and
@@ -72,12 +72,17 @@ def _write_wav_stereo(path: Path, sr: int = SR, seconds: float = 2.5) -> None:
 def _batch_reference(path: Path):
     """The 2.1 batch pipeline, reproduced step by step."""
     decoded, loudness = decode_and_measure(path)
+    channel_samples = (
+        decoded.samples
+        if decoded.stereo_samples is None
+        else decoded.stereo_samples
+    )
     return (
         decoded,
         loudness,
         compute_stereo(decoded.stereo_samples, decoded.sample_rate),
-        compute_dynamics(decoded.samples, decoded.sample_rate),
-        compute_spectrum(decoded.samples, decoded.sample_rate),
+        compute_dynamics(channel_samples, decoded.sample_rate),
+        compute_spectrum(channel_samples, decoded.sample_rate),
     )
 
 
@@ -166,4 +171,4 @@ def test_analyze_streaming_keeps_no_full_buffer(tmp_path: Path) -> None:
     streamers = holder[0]
     assert streamers.spectrum._got_full_segment is True
     assert streamers.spectrum._sub_segment_chunks == []
-    assert streamers.dynamics._carry.size < 3 * SR
+    assert streamers.dynamics._channels[0]._carry.size < 3 * SR

@@ -49,7 +49,11 @@ from nonvisualaudio.analysis.result import (
 )
 from nonvisualaudio.analysis.spectrum import SpectrumStreamer
 from nonvisualaudio.analysis.stereo import StereoStreamer
-from nonvisualaudio.audio.decoder import PcmChunkRouter, StreamingSinks
+from nonvisualaudio.audio.decoder import (
+    PcmChunkRouter,
+    StreamingSinks,
+    output_channel_args,
+)
 from nonvisualaudio.audio.ffmpeg_runner import (
     FFmpegError,
     find_ffmpeg,
@@ -104,25 +108,24 @@ def _measure_combined_streaming(
     The filter graph joins all inputs with ``concat`` and splits the
     result: one branch runs ``ebur128`` (the same graph the previous
     loudness-only concat pass used), the other leaves ffmpeg as f32le
-    PCM on stdout — at ``target_rate`` and mixed down to
-    ``decode_channels`` channels by the output options — and is routed
-    chunk-wise into the Phase 1 streamers. ``decode_channels`` must be 2
-    only when *every* track is stereo; a mixed mono/stereo project has no
-    meaningful combined stereo image, and passing 1 keeps the stereo
-    streamer unfed so it finalizes to the is_stereo=False sentinel.
+    PCM on stdout — at ``target_rate`` with ``decode_channels``
+    channels — and is routed chunk-wise into the Phase 1 streamers. The
+    stereo streamer is fed only when *every* track is stereo; a mixed
+    mono/stereo project has no meaningful combined stereo image, so it
+    stays unfed and finalizes to the is_stereo=False sentinel.
 
     ``mixed_input_channels`` — the per-input channel counts, supplied
     only for a *mixed* mono/stereo project. Without it, ffmpeg's
     ``concat`` filter silently converts every input to the FIRST
     input's channel layout using swresample's default coefficients
-    (stereo→mono is 0.707·(L+R), not the (L+R)/2 the app's decoder
-    uses everywhere else), which made the combined numbers depend on
-    track order and ran the dynamics/spectrum feed up to +3.01 dB hot
-    for stereo tracks. With the channel counts known, every mono input
-    is upmixed explicitly to L=R dual mono before the concat — the
+    (stereo→mono is 0.707·(L+R)), which made the combined numbers depend
+    on track order and cancelled out-of-phase stereo content.
+    With the channel counts known, every mono input is upmixed
+    explicitly to L=R dual mono before the concat — the
     "virtual bounce" a DAW produces for a centre-panned mono track at
-    0 dB pan law — and the PCM branch takes the explicit (L+R)/2 mean,
-    matching the single-file decoder convention exactly.
+    0 dB pan law. ``decode_channels`` must then be 2. Dynamics and
+    spectrum average over the channels, so a mono track contributes the
+    same peak, RMS and spectrum as when it is measured alone.
 
     ``resample_inputs`` must be True when the inputs differ in sample
     rate. ``concat`` otherwise converts every input to the FIRST input's
@@ -138,18 +141,20 @@ def _measure_combined_streaming(
     if not paths:
         raise ValueError("at least one path required")
 
-    dynamics_streamer = DynamicsStreamer(target_rate)
-    spectrum_streamer = SpectrumStreamer(target_rate)
+    dynamics_streamer = DynamicsStreamer(target_rate, decode_channels)
+    spectrum_streamer = SpectrumStreamer(target_rate, decode_channels)
     stereo_streamer = StereoStreamer(target_rate)
 
-    def _feed_mono(chunk) -> None:  # noqa: ANN001 — np.ndarray, hot path
+    def _feed_frames(chunk) -> None:  # noqa: ANN001 — np.ndarray, hot path
         dynamics_streamer.feed(chunk)
         spectrum_streamer.feed(chunk)
 
     sinks = StreamingSinks(
-        feed_mono=_feed_mono,
+        feed_frames=_feed_frames,
         feed_stereo_optional=(
-            stereo_streamer.feed if decode_channels == 2 else None
+            stereo_streamer.feed
+            if decode_channels == 2 and mixed_input_channels is None
+            else None
         ),
     )
 
@@ -165,30 +170,19 @@ def _measure_combined_streaming(
             sources[i] = f"[r{i}]"
     if mixed_input_channels is not None:
         # Mixed mono/stereo: normalise every input to stereo BEFORE the
-        # concat so no implicit layout conversion happens, then take the
-        # explicit (L+R)/2 mean on the PCM branch. ebur128 measures the
-        # same L=R virtual bounce.
+        # concat so no implicit layout conversion happens. Both branches
+        # measure the same L=R virtual bounce.
         for i, ch in enumerate(mixed_input_channels):
             if ch == 1:
                 prefilters.append(f"{sources[i]}pan=stereo|c0=c0|c1=c0[u{i}]")
                 sources[i] = f"[u{i}]"
-        filter_graph = ";".join(
-            prefilters
-            + [
-                f"{''.join(sources)}concat=n={n}:v=0:a=1,"
-                "asplit=2[pcm0][ana]",
-                "[ana]ebur128=peak=true:metadata=1:framelog=info[loud]",
-                "[pcm0]pan=mono|c0=0.5*c0+0.5*c1[pcm]",
-            ]
-        )
-    else:
-        filter_graph = ";".join(
-            prefilters
-            + [
-                f"{''.join(sources)}concat=n={n}:v=0:a=1,asplit=2[pcm][ana]",
-                "[ana]ebur128=peak=true:metadata=1:framelog=info[loud]",
-            ]
-        )
+    filter_graph = ";".join(
+        prefilters
+        + [
+            f"{''.join(sources)}concat=n={n}:v=0:a=1,asplit=2[pcm][ana]",
+            "[ana]ebur128=peak=true:metadata=1:framelog=info[loud]",
+        ]
+    )
     args = [
         find_ffmpeg(),
         "-hide_banner",
@@ -200,7 +194,7 @@ def _measure_combined_streaming(
         "-map", "[pcm]",
         "-f", "f32le",
         "-acodec", "pcm_f32le",
-        "-ac", str(decode_channels),
+        *output_channel_args(decode_channels),
         "-ar", str(target_rate),
         "pipe:1",
         "-map", "[loud]",
@@ -363,6 +357,12 @@ def analyze_project(
     project_channels = (
         next(iter(channel_counts)) if len(channel_counts) == 1 else 0
     )
+    # Mono+stereo mixes get the explicit virtual stereo bounce (see
+    # _measure_combined_streaming). Any other layout mix (e.g. a 5.1
+    # source next to stereo) keeps the legacy implicit mono downmix,
+    # which the pan expressions there do not cover.
+    is_mono_stereo_mix = channel_counts == {1, 2}
+    decode_channels = 2 if is_mono_stereo_mix else max(1, project_channels)
     combined_file_info = FileInfo(
         filename=label,
         duration_seconds=total_duration,
@@ -387,18 +387,10 @@ def analyze_project(
                 [Path(p) for p in paths],
                 label,
                 target_rate=target_rate,
-                # A combined stereo image only exists when every track
-                # is stereo; otherwise decode mono and let the stereo
-                # streamer finalize to its is_stereo=False sentinel.
-                decode_channels=2 if channel_counts == {2} else 1,
-                # Strictly mono+stereo mixes get the explicit virtual
-                # stereo bounce (see _measure_combined_streaming); any
-                # other layout mix (e.g. a 5.1 source) keeps the legacy
-                # implicit conversion, which the pan expressions above
-                # do not cover.
+                decode_channels=decode_channels,
                 mixed_input_channels=(
                     [fr.file_info.channels for fr in file_results]
-                    if channel_counts == {1, 2}
+                    if is_mono_stereo_mix
                     else None
                 ),
                 resample_inputs=len(sample_rates) > 1,

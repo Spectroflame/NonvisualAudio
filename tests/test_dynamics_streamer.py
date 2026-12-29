@@ -207,12 +207,8 @@ def test_empty_feed_is_a_noop():
     assert a == b
 
 
-def test_feed_accepts_2d_view_via_flatten():
-    """When the decoder hands us a mono view of an (n, 2) stereo buffer,
-    the streamer should accept a 1-D ``.mean(axis=1)`` result without
-    forcing the caller to reshape — but a 2-D input should be flattened
-    rather than mistaken for stereo.
-    """
+def test_mono_feed_accepts_flat_and_single_column_chunks():
+    """Tests and scripts feed ``(n,)``, the decoder feeds ``(n, 1)``."""
     rng = np.random.default_rng(0)
     x = (rng.standard_normal(2 * SR) * 0.2).astype(np.float32)
     a = DynamicsStreamer(SR)

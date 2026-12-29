@@ -118,7 +118,7 @@ def run_case(
     wav = tmp / f"verify_{name}.wav"
     _write(wav, sig)
     decoded, loud = decode_and_measure(wav)
-    dyn = compute_dynamics(decoded.samples, decoded.sample_rate)
+    dyn = compute_dynamics(decoded.stereo_samples, decoded.sample_rate)
     print(f"\n=== {name} ===")
     print(
         f"  Integrated LUFS:    {loud.integrated_lufs:+.2f} LUFS"
@@ -135,7 +135,7 @@ def run_case(
         f"{_check(dyn.peak_db, expected_peak_db, results)}"
     )
     print(
-        f"  RMS mono mix (dB):  {dyn.rms_db:+.2f} dBFS"
+        f"  RMS, channels (dB): {dyn.rms_db:+.2f} dBFS"
         f"{_check(dyn.rms_db, expected_rms_db, results)}"
     )
     print(f"  Crest factor (dB):  {dyn.crest_factor_db:+.2f} dB")
@@ -187,9 +187,8 @@ def main() -> int:
         )
 
         # White-noise sanity. Per-channel Gaussian noise scaled so each
-        # channel has RMS exactly −20 dBFS. The mono mixdown (L+R)/2 of
-        # two independent Gaussians with σ = 0.1 each has variance σ²/2,
-        # so its RMS is σ/√2 = −23.01 dBFS exactly. The integrated LUFS
+        # channel has RMS exactly −20 dBFS, so the RMS over both channels
+        # is −20 dBFS as well. The integrated LUFS
         # for K-weighted broadband noise depends on the filter's RMS gain
         # for a white spectrum (≈ +3.5 dB net), so we don't pin it here.
         run_case(
@@ -197,7 +196,7 @@ def main() -> int:
             synth_white_noise_stereo(15.0, target_rms_per_ch_dbfs=-20.0, seed=7),
             results,
             expected_peak_db=(-10.0, -3.0),
-            expected_rms_db=(-23.3, -22.7),
+            expected_rms_db=(-20.1, -19.9),
             tmp=tmp,
         )
 

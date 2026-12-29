@@ -71,9 +71,8 @@ def test_combined_matches_batch_concat_reference(tmp_path: Path) -> None:
     b_round = _write_wav(b, b_samples)
 
     concat_stereo = np.concatenate([a_round, b_round], axis=0)
-    concat_mono = concat_stereo.mean(axis=1, dtype=np.float32)
-    ref_dynamics = compute_dynamics(concat_mono, SR)
-    ref_spectrum = compute_spectrum(concat_mono, SR)
+    ref_dynamics = compute_dynamics(concat_stereo, SR)
+    ref_spectrum = compute_spectrum(concat_stereo, SR)
     ref_stereo = compute_stereo(concat_stereo, SR)
     bounce = tmp_path / "bounce.wav"
     _write_wav(bounce, concat_stereo)
@@ -294,18 +293,7 @@ def test_mixed_rate_mono_stereo_project_matches_reference(tmp_path: Path) -> Non
     sf.write(str(b), b_samples, 44100, subtype="FLOAT")
     sf.write(str(c), c_samples, 44100, subtype="FLOAT")
 
-    # ---- reference: mono mean-mixdown concat at 48 kHz ---------------- #
-    mono_concat = np.concatenate(
-        [
-            _resample_48k(a_samples.mean(axis=1, dtype=np.float64), SR),
-            _resample_48k(b_samples, 44100),
-            _resample_48k(c_samples.mean(axis=1, dtype=np.float64), 44100),
-        ]
-    ).astype(np.float32)
-    ref_dynamics = compute_dynamics(mono_concat, SR)
-    ref_spectrum = compute_spectrum(mono_concat, SR)
-
-    # ---- reference: loudness of the virtual stereo bounce ------------- #
+    # ---- reference: the virtual stereo bounce at 48 kHz --------------- #
     # The mono track enters the bounce as L=R dual mono — the combined
     # loudness therefore reads its section ~3 LU louder than the track
     # measured alone, exactly like a DAW bounce at 0 dB pan law would.
@@ -317,6 +305,8 @@ def test_mixed_rate_mono_stereo_project_matches_reference(tmp_path: Path) -> Non
         ],
         axis=0,
     ).astype(np.float32)
+    ref_dynamics = compute_dynamics(stereo_concat, SR)
+    ref_spectrum = compute_spectrum(stereo_concat, SR)
     bounce = tmp_path / "bounce.wav"
     sf.write(str(bounce), stereo_concat, SR, subtype="FLOAT")
     ref_loudness = measure_loudness(bounce)
@@ -481,9 +471,8 @@ def test_mixed_rate_project_matches_reference_in_either_order(
     bounce = tmp_path / "bounce.wav"
     sf.write(str(bounce), bounce_samples, SR, subtype="FLOAT")
     ref_loudness = measure_loudness(bounce)
-    mono = bounce_samples.mean(axis=1, dtype=np.float32)
-    ref_dynamics = compute_dynamics(mono, SR)
-    ref_bands = compute_spectrum(mono, SR).bands
+    ref_dynamics = compute_dynamics(bounce_samples, SR)
+    ref_bands = compute_spectrum(bounce_samples, SR).bands
 
     combined = analyze_project(paths).combined
 
@@ -551,7 +540,7 @@ def test_loud_16_bit_mixed_rate_project_keeps_resampled_peaks(
         tmp_path / "loud_44k.wav", np.column_stack((loud, loud)), sr=44100
     )
     bounce = np.concatenate((first, _resample_48k(second, 44100)))
-    reference = compute_dynamics(bounce.mean(axis=1).astype(np.float32), SR)
+    reference = compute_dynamics(bounce.astype(np.float32), SR)
     assert reference.peak_db > 0.5  # the material really exceeds full scale
 
     combined = analyze_project(

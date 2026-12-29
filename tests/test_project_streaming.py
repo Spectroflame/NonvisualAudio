@@ -418,6 +418,182 @@ def test_mixed_rate_mono_stereo_project_matches_reference(tmp_path: Path) -> Non
     )
 
 
+# --------------------------------------------------------------------------- #
+# Mixed rates in either order: every track must keep its high frequencies
+# --------------------------------------------------------------------------- #
+
+LOW_SR = 16000
+
+
+def _write_low_and_full_band_tracks(
+    tmp_path: Path, low_channels: int
+) -> tuple[Path, Path, np.ndarray, np.ndarray]:
+    """Write a quiet 16 kHz track and a louder 48 kHz full-band stereo track.
+
+    Returns both paths and both tracks as 48 kHz stereo, resampled with
+    scipy so references never pass through ffmpeg's ``concat``. The low-rate noise
+    stops at 6 kHz, below either resampler's transition band; the 48 kHz
+    white noise reaches Nyquist, so any detour through 16 kHz removes
+    two thirds of its bandwidth.
+    """
+    import soundfile as sf
+    from scipy.signal import resample_poly
+
+    rng = np.random.default_rng(401)
+    low = rng.standard_normal((3 * LOW_SR, low_channels))
+    spec = np.fft.rfft(low, axis=0)
+    spec[np.fft.rfftfreq(len(low), d=1.0 / LOW_SR) > 6000.0] = 0.0
+    low = (0.03 * np.fft.irfft(spec, n=len(low), axis=0)).astype(np.float32)
+    full = (0.05 * rng.standard_normal((6 * SR, 2))).astype(np.float32)
+
+    low_path = tmp_path / "low_16k.wav"
+    full_path = tmp_path / "full_48k.wav"
+    sf.write(str(low_path), low, LOW_SR, subtype="FLOAT")
+    sf.write(str(full_path), full, SR, subtype="FLOAT")
+
+    low_stereo = np.broadcast_to(low, (len(low), 2)).astype(np.float64)
+    low_48k = resample_poly(low_stereo, SR // LOW_SR, 1, axis=0)
+    return low_path, full_path, low_48k.astype(np.float32), full
+
+
+_ALL_BANDS = (
+    "sub_db", "bass_db", "low_mid_db", "mid_db", "presence_db", "air_db",
+    "bass_low_db", "bass_high_db", "air_low_db", "air_high_db",
+)
+
+
+@pytest.mark.parametrize(
+    "low_channels", [2, 1], ids=["all_stereo", "mixed_mono_stereo"]
+)
+@pytest.mark.parametrize("low_first", [True, False], ids=["low_first", "full_first"])
+def test_mixed_rate_project_matches_reference_in_either_order(
+    tmp_path: Path, low_channels: int, low_first: bool
+) -> None:
+    """A low-rate track must not band-limit the others, wherever it sits."""
+    pytest.importorskip("scipy", reason="the reference uses scipy resample_poly")
+    import soundfile as sf
+
+    low_path, full_path, low, full = _write_low_and_full_band_tracks(
+        tmp_path, low_channels
+    )
+    paths = [low_path, full_path] if low_first else [full_path, low_path]
+    bounce_samples = np.concatenate((low, full) if low_first else (full, low))
+    bounce = tmp_path / "bounce.wav"
+    sf.write(str(bounce), bounce_samples, SR, subtype="FLOAT")
+    ref_loudness = measure_loudness(bounce)
+    mono = bounce_samples.mean(axis=1, dtype=np.float32)
+    ref_dynamics = compute_dynamics(mono, SR)
+    ref_bands = compute_spectrum(mono, SR).bands
+
+    combined = analyze_project(paths).combined
+
+    assert combined.file_info.sample_rate == SR
+    assert combined.stereo.is_stereo is (low_channels == 2)
+    assert combined.loudness.integrated_lufs == pytest.approx(
+        ref_loudness.integrated_lufs, abs=0.15
+    )
+    assert combined.loudness.loudness_range_lu == pytest.approx(
+        ref_loudness.loudness_range_lu, abs=0.2
+    )
+    assert combined.dynamics.rms_db == pytest.approx(ref_dynamics.rms_db, abs=0.05)
+    assert combined.dynamics.crest_factor_db == pytest.approx(
+        ref_dynamics.crest_factor_db, abs=0.05
+    )
+    for band in _ALL_BANDS:
+        assert getattr(combined.spectrum.bands, band) == pytest.approx(
+            getattr(ref_bands, band), abs=0.1
+        ), band
+
+
+@pytest.mark.parametrize(
+    "low_channels", [2, 1], ids=["all_stereo", "mixed_mono_stereo"]
+)
+def test_mixed_rate_project_is_independent_of_track_order(
+    tmp_path: Path, low_channels: int
+) -> None:
+    """Swapping the tracks must not change loudness or the high bands.
+
+    Lower bands are compared per order in the reference test above: on
+    short noise their Welch estimate itself shifts by up to 0.24 dB when
+    the tracks swap, in the independent reference just as in the project.
+    """
+    pytest.importorskip("scipy", reason="the shared material uses scipy")
+    low_path, full_path, _, _ = _write_low_and_full_band_tracks(tmp_path, low_channels)
+
+    low_first = analyze_project([low_path, full_path]).combined
+    full_first = analyze_project([full_path, low_path]).combined
+
+    assert low_first.loudness.integrated_lufs == pytest.approx(
+        full_first.loudness.integrated_lufs, abs=0.15
+    )
+    for band in ("presence_db", "air_db", "air_low_db", "air_high_db"):
+        assert getattr(low_first.spectrum.bands, band) == pytest.approx(
+            getattr(full_first.spectrum.bands, band), abs=0.1
+        ), band
+
+
+def test_loud_16_bit_mixed_rate_project_keeps_resampled_peaks(
+    tmp_path: Path,
+) -> None:
+    """Resampling a loud 16-bit track must not clip its peaks at 0 dBFS.
+
+    The highest rate comes first here, so this is independent of the
+    band-limiting covered above.
+    """
+    pytest.importorskip("scipy", reason="the reference uses scipy resample_poly")
+    rng = np.random.default_rng(501)
+    first = _write_wav(
+        tmp_path / "quiet_48k.wav", (0.05 * rng.standard_normal((SR, 2))).astype(np.float32)
+    )
+    loud = _bandlimited_noise(3 * 44100, 44100, seed=502, sigma=0.5)
+    loud = np.clip(loud, -0.99, 0.99).astype(np.float32)
+    second = _write_wav(
+        tmp_path / "loud_44k.wav", np.column_stack((loud, loud)), sr=44100
+    )
+    bounce = np.concatenate((first, _resample_48k(second, 44100)))
+    reference = compute_dynamics(bounce.mean(axis=1).astype(np.float32), SR)
+    assert reference.peak_db > 0.5  # the material really exceeds full scale
+
+    combined = analyze_project(
+        [tmp_path / "quiet_48k.wav", tmp_path / "loud_44k.wav"]
+    ).combined
+
+    assert combined.dynamics.peak_db == pytest.approx(reference.peak_db, abs=0.2)
+    assert combined.dynamics.crest_factor_db == pytest.approx(
+        reference.crest_factor_db, abs=0.2
+    )
+    assert combined.dynamics.dr_score == pytest.approx(reference.dr_score, abs=0.2)
+
+
+@pytest.mark.parametrize(
+    ("second_rate", "expect_resampler"), [(SR, False), (44100, True)]
+)
+def test_only_mixed_rate_projects_are_resampled(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    second_rate: int,
+    expect_resampler: bool,
+) -> None:
+    """Same-rate projects keep the ffmpeg command they always had."""
+    from nonvisualaudio.analysis import project as project_module
+
+    a, b = tmp_path / "a.wav", tmp_path / "b.wav"
+    _write_wav(a, _stereo_signal(1.0, SR, 330.0, 0.4))
+    _write_wav(b, _stereo_signal(1.0, second_rate, 660.0, 0.9), sr=second_rate)
+    graphs: list[str] = []
+    run_ffmpeg = project_module.run_split_streams_streaming
+
+    def recording_run(args, **kwargs):
+        graphs.append(args[args.index("-filter_complex") + 1])
+        return run_ffmpeg(args, **kwargs)
+
+    monkeypatch.setattr(project_module, "run_split_streams_streaming", recording_run)
+    analyze_project([a, b])
+
+    assert len(graphs) == 1
+    assert ("aresample" in graphs[0]) is expect_resampler
+
+
 def test_project_progress_is_monotonic_and_completes(tmp_path: Path) -> None:
     a = tmp_path / "a.wav"
     b = tmp_path / "b.wav"

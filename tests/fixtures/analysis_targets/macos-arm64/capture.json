@@ -3,7 +3,7 @@
     "architecture": "64bit",
     "machine": "arm64",
     "numpy": "2.4.6",
-    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
     "python": "3.12.2",
     "python_implementation": "CPython",
     "scipy": "1.17.1",
@@ -14,9 +14,9 @@
     "architecture": "arm64",
     "buildconf_stderr": "ffmpeg version 9.0-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers\n  built with Apple clang version 14.0.0 (clang-1400.0.29.102)\n  configuration: --prefix=/Volumes/ffmpeg_arm64/out --pkg-config-flags=--static --extra-version='https://www.martin-riedl.de' --enable-gray --enable-libxml2 --enable-version3 --enable-gpl --enable-openssl --enable-libfreetype --enable-fontconfig --enable-libharfbuzz --enable-libbluray --enable-libsnappy --enable-libsrt --enable-libvmaf --enable-libass --enable-libklvanc --enable-libzimg --enable-libzvbi --enable-libaom --enable-libdav1d --enable-libopenh264 --enable-libopenjpeg --enable-librav1e --enable-libsvtav1 --enable-libvpx --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libopus --enable-libvorbis --enable-libtheora\n  libavutil      61.  1.100 / 61.  1.100\n  libavcodec     63.  1.100 / 63.  1.100\n  libavformat    63.  1.100 / 63.  1.100\n  libavdevice    63.  1.100 / 63.  1.100\n  libavfilter    12.  1.100 / 12.  1.100\n  libswscale     10.  1.100 / 10.  1.100\n  libswresample   7.  1.100 /  7.  1.100\n",
     "buildconf_stdout": "\n  configuration:\n    --prefix=/Volumes/ffmpeg_arm64/out\n    --pkg-config-flags=--static\n    --extra-version='https://www.martin-riedl.de'\n    --enable-gray\n    --enable-libxml2\n    --enable-version3\n    --enable-gpl\n    --enable-openssl\n    --enable-libfreetype\n    --enable-fontconfig\n    --enable-libharfbuzz\n    --enable-libbluray\n    --enable-libsnappy\n    --enable-libsrt\n    --enable-libvmaf\n    --enable-libass\n    --enable-libklvanc\n    --enable-libzimg\n    --enable-libzvbi\n    --enable-libaom\n    --enable-libdav1d\n    --enable-libopenh264\n    --enable-libopenjpeg\n    --enable-librav1e\n    --enable-libsvtav1\n    --enable-libvpx\n    --enable-libvvenc\n    --enable-libwebp\n    --enable-libx264\n    --enable-libx265\n    --enable-libmp3lame\n    --enable-libopus\n    --enable-libvorbis\n    --enable-libtheora\n\nExiting with exit code 0\n",
-    "file": "/tmp/nonvisualaudio-phase6a.OFN0WC/released-arm64-ffmpeg: Mach-O 64-bit executable arm64\n",
+    "file": "/phase6a-reference/released-arm64-ffmpeg: Mach-O 64-bit executable arm64\n",
     "lipo_archs": "arm64",
-    "path": "/private/tmp/nonvisualaudio-phase6a.OFN0WC/released-arm64-ffmpeg",
+    "path": "/phase6a-reference/released-arm64-ffmpeg",
     "proc_translated": null,
     "schema_version": 1,
     "sha256": "75e7e8c863b28c9427f5cb96ed8694e8d43d42550c3ab06ebe50ee5c2f63a6ba",
@@ -5646,19 +5646,19 @@
                     "class": "nonvisualaudio.analysis.result.DynamicsMetrics",
                     "fields": {
                       "crest_factor_db": {
-                        "hex": "0x1.e3d70a3d70a3dp+1",
+                        "hex": "0x1.770a3d70a3d71p+2",
                         "type": "float"
                       },
                       "dr_score": {
-                        "hex": "0x1.e666666666666p+1",
+                        "hex": "0x1.799999999999ap+2",
                         "type": "float"
                       },
                       "peak_db": {
-                        "hex": "-0x1.7eb851eb851ecp+2",
+                        "hex": "0x0.0p+0",
                         "type": "float"
                       },
                       "rms_db": {
-                        "hex": "-0x1.3851eb851eb85p+3",
+                        "hex": "-0x1.770a3d70a3d71p+2",
                         "type": "float"
                       }
                     },
@@ -5682,7 +5682,7 @@
                     "class": "nonvisualaudio.analysis.result.LoudnessMetrics",
                     "fields": {
                       "integrated_lufs": {
-                        "hex": "-0x1.b333333333333p+2",
+                        "hex": "-0x1.7333333333333p+1",
                         "type": "float"
                       },
                       "loudness_range_lu": {
@@ -5694,11 +5694,11 @@
                         "type": "float"
                       },
                       "true_peak_dbtp": {
-                        "hex": "-0x1.8000000000000p+2",
+                        "hex": "0x1.b333333333333p+1",
                         "type": "float"
                       },
                       "true_peak_time_seconds": {
-                        "hex": "0x1.9916872b020c5p-4",
+                        "hex": "0x1.33302f72b4528p-1",
                         "type": "float"
                       },
                       "true_peak_track_filename": null
@@ -5712,43 +5712,43 @@
                         "class": "nonvisualaudio.analysis.result.BandEnergies",
                         "fields": {
                           "air_db": {
-                            "hex": "-0x1.aa00000000000p+6",
+                            "hex": "-0x1.1ae147ae147aep+5",
                             "type": "float"
                           },
                           "air_high_db": {
-                            "hex": "-0x1.e3eb851eb851fp+6",
+                            "hex": "-0x1.1e147ae147ae1p+5",
                             "type": "float"
                           },
                           "air_low_db": {
-                            "hex": "-0x1.aaa3d70a3d70ap+6",
+                            "hex": "-0x1.6eccccccccccdp+5",
                             "type": "float"
                           },
                           "bass_db": {
-                            "hex": "-0x1.4533333333333p+5",
+                            "hex": "-0x1.65ae147ae147bp+5",
                             "type": "float"
                           },
                           "bass_high_db": {
-                            "hex": "-0x1.4dae147ae147bp+5",
+                            "hex": "-0x1.6b9999999999ap+5",
                             "type": "float"
                           },
                           "bass_low_db": {
-                            "hex": "-0x1.828f5c28f5c29p+5",
+                            "hex": "-0x1.b0147ae147ae1p+5",
                             "type": "float"
                           },
                           "low_mid_db": {
-                            "hex": "-0x1.47ae147ae147bp-7",
+                            "hex": "-0x1.4a3d70a3d70a4p+1",
                             "type": "float"
                           },
                           "mid_db": {
-                            "hex": "-0x1.ca8f5c28f5c29p+4",
+                            "hex": "-0x1.f1c28f5c28f5cp+4",
                             "type": "float"
                           },
                           "presence_db": {
-                            "hex": "-0x1.4133333333333p+5",
+                            "hex": "-0x1.5266666666666p+5",
                             "type": "float"
                           },
                           "sub_db": {
-                            "hex": "-0x1.9251eb851eb85p+5",
+                            "hex": "-0x1.d9ae147ae147bp+5",
                             "type": "float"
                           }
                         },
@@ -5760,39 +5760,11 @@
                             "class": "nonvisualaudio.analysis.result.SpectralPeak",
                             "fields": {
                               "frequency_hz": {
-                                "hex": "0x1.d863333333333p+12",
-                                "type": "float"
-                              },
-                              "prominence_db": {
-                                "hex": "0x1.aea3d70a3d70ap+5",
-                                "type": "float"
-                              }
-                            },
-                            "type": "dataclass"
-                          },
-                          {
-                            "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                            "fields": {
-                              "frequency_hz": {
-                                "hex": "0x1.200199999999ap+12",
-                                "type": "float"
-                              },
-                              "prominence_db": {
-                                "hex": "0x1.2b5c28f5c28f6p+5",
-                                "type": "float"
-                              }
-                            },
-                            "type": "dataclass"
-                          },
-                          {
-                            "class": "nonvisualaudio.analysis.result.SpectralPeak",
-                            "fields": {
-                              "frequency_hz": {
                                 "hex": "0x1.b966666666666p+8",
                                 "type": "float"
                               },
                               "prominence_db": {
-                                "hex": "0x1.0dae147ae147bp+5",
+                                "hex": "0x1.0d1eb851eb852p+5",
                                 "type": "float"
                               }
                             },
@@ -6308,7 +6280,7 @@
             },
             "type": "dataclass"
           },
-          "report_text": "Project: mixed_rate_mixed_channels\n2 files in the project.\nTotal duration: 1 second.\nCombined analysis sample rate: 44100 Hz.\n\nTracks in playback order:\nTrack 1: wav_short_sine_4095.wav (1 second).\nTrack 2: aiff_full_scale_4096.aiff (0 seconds).\n\nLoudness Summary\nIntegrated loudness: minus 6.8 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: minus 6.0 dBTP.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nAcross the project, that is very narrow — typical of heavily limited material.\nThe project reads as very loud overall and is most likely heavily limited.\n\nDynamics Summary\nCrest factor: 3.8 dB (difference between peaks and average level).\nDynamic range score: 4 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nAcross the project, the loudest band is the low mids (250 to 500 Hz).\nThe midrange (500 Hz to 2 kHz) is 28.6 dB quieter.\nThe presence region (2 to 6 kHz) is 40.1 dB quieter.\nThe bass (80 to 250 Hz) is 40.6 dB quieter.\nThe sub-bass (20 to 80 Hz) is 50.3 dB quieter — the quietest band across the project.\nEffectively silent (below minus 70 dB): air.\nTotal spread between loudest (low mids) and quietest (sub-bass) band: 50.3 dB.\n\nDetected 3 prominent spectral peaks:\nPeak 1: 441 Hz (low mids), about 33.7 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\nPeak 2: 4.6 kHz (presence), about 37.4 dB above the surrounding spectrum. Typically perceived as sibilance or presence emphasis.\nPeak 3: 7.6 kHz (air), about 53.8 dB above the surrounding spectrum. Typically perceived as sibilance and air sheen.\n\nOverall Assessment\nOverall the project reads as loud and compressed with little remaining headroom, with a clearly low-mid-heavy tonal balance — the low mids are 106.5 dB louder than the air band.\n\nStereo Image\nStereo measurement is not available for the combined project. This usually means the project mixes mono and stereo tracks, which cannot be summarized as one stereo image.\n\nPossible Action Options\nIf the target platform allows it, it can be worth easing off the limiting a touch to give some dynamic range back.\nFor the low-midrange peak at 441 Hz, a cut of about 4.0 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nFor the sibilance near 4.6 kHz, a narrow notch with Q around 3 and a cut of about 4.0 dB is one place to start. On voices a de-esser tuned to this frequency tends to sound cleaner than a static EQ cut.\nThe peak at 7.6 kHz sits in the upper sibilance and air range. A cut of about 4.0 dB with Q around 3 is one option; for voices, a de-esser tuned to this frequency often handles it more transparently.\nIf a touch more clarity and air would help, a small shelf around 2 dB above 8 kHz is one place to start.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\n\nCross-Track Consistency\nPer-track integrated loudness varies by 60.5 LU. Loudest: wav_short_sine_4095.wav at minus 9.5 LUFS. Quietest: aiff_full_scale_4096.aiff at minus 70.0 LUFS.\n"
+          "report_text": "Project: mixed_rate_mixed_channels\n2 files in the project.\nTotal duration: 1 second.\nCombined analysis sample rate: 44100 Hz.\n\nTracks in playback order:\nTrack 1: wav_short_sine_4095.wav (1 second).\nTrack 2: aiff_full_scale_4096.aiff (0 seconds).\n\nLoudness Summary\nIntegrated loudness: minus 2.9 LUFS.\nShort term peak loudness: minus 120.7 LUFS.\nTrue peak: 3.4 dBTP.\nLoudness range: 0.0 LU — how much perceived loudness varies over time.\nAcross the project, that is very narrow — typical of heavily limited material.\nThe project reads as very loud overall and is most likely heavily limited.\nTrue peak is at or above minus 0.3 dBTP — that's the range where intersample clipping on lossy playback tends to become an issue.\n\nDynamics Summary\nCrest factor: 5.9 dB (difference between peaks and average level).\nDynamic range score: 6 (higher = more punch).\nDynamics read as highly compressed — very little headroom between peaks and average level.\n\nFrequency Balance\nAcross the project, the loudest band is the low mids (250 to 500 Hz).\nThe midrange (500 Hz to 2 kHz) is 28.5 dB quieter.\nThe air band (6 to 20 kHz) is 32.8 dB quieter.\nThe presence region (2 to 6 kHz) is 39.7 dB quieter.\nThe bass (80 to 250 Hz) is 42.1 dB quieter.\nThe sub-bass (20 to 80 Hz) is 56.6 dB quieter — the quietest band across the project.\nTotal spread between loudest (low mids) and quietest (sub-bass) band: 56.6 dB.\n\nDetected 1 prominent spectral peak:\nPeak 1: 441 Hz (low mids), about 33.6 dB above the surrounding spectrum. Typically perceived as boxiness or a honky, boxy character.\n\nOverall Assessment\nOverall the project reads as loud and compressed with little remaining headroom, with a clearly low-mid-heavy tonal balance — the low mids are 56.6 dB louder than the sub-bass.\n\nStereo Image\nStereo measurement is not available for the combined project. This usually means the project mixes mono and stereo tracks, which cannot be summarized as one stereo image.\n\nPossible Action Options\nA ceiling around minus 1 dBTP is a common safer target if intersample clipping on lossy playback is a concern. In most brickwall limiters this is the Ceiling or Output Level parameter.\nIf the target platform allows it, it can be worth easing off the limiting a touch to give some dynamic range back.\nFor the low-midrange peak at 441 Hz, a cut of about 4.0 dB with Q around 1.2 is a possible starting point — it tends to open up the midrange and reduce boxiness without thinning the bass.\nIf a touch more clarity and air would help, a small shelf around 2 dB above 8 kHz is one place to start.\nThe very low end is almost absent. If this is music and that sounds wrong, it may be worth checking whether the high pass filter on the mix or master bus is set too high.\n\nCross-Track Consistency\nPer-track integrated loudness varies by 60.5 LU. Loudest: wav_short_sine_4095.wav at minus 9.5 LUFS. Quietest: aiff_full_scale_4096.aiff at minus 70.0 LUFS.\n"
         },
         "warnings": []
       },
@@ -6335,7 +6307,7 @@
       "summaries": [
         "[Parsed_ebur128_0 @ <address>] Summary:\n\n  Integrated loudness:\n    I:          -9.5 LUFS\n    Threshold: -19.5 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS\n",
         "[Parsed_ebur128_0 @ <address>] Summary:\n\n  Integrated loudness:\n    I:         -70.0 LUFS\n    Threshold:   0.0 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:        0.0 dBFS\n",
-        "[Parsed_ebur128_3 @ <address>] Summary:\n\n  Integrated loudness:\n    I:          -6.8 LUFS\n    Threshold: -16.8 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS\n"
+        "[Parsed_ebur128_5 @ <address>] Summary:\n\n  Integrated loudness:\n    I:          -2.9 LUFS\n    Threshold: -12.9 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:        3.4 dBFS\n"
       ]
     },
     "project.mixed_rate_ogg_mp3": {
@@ -6960,7 +6932,7 @@
       "summaries": [
         "[Parsed_ebur128_0 @ <address>] Summary:\n\n  Integrated loudness:\n    I:         -70.0 LUFS\n    Threshold:   0.0 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -5.7 dBFS\n",
         "[Parsed_ebur128_0 @ <address>] Summary:\n\n  Integrated loudness:\n    I:         -70.0 LUFS\n    Threshold:   0.0 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -3.2 dBFS\n",
-        "[Parsed_ebur128_3 @ <address>] Summary:\n\n  Integrated loudness:\n    I:         -70.0 LUFS\n    Threshold:   0.0 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -3.2 dBFS\n"
+        "[Parsed_ebur128_5 @ <address>] Summary:\n\n  Integrated loudness:\n    I:         -70.0 LUFS\n    Threshold:   0.0 LUFS\n\n  Loudness range:\n    LRA:         0.0 LU\n    Threshold:   0.0 LUFS\n    LRA low:     0.0 LUFS\n    LRA high:    0.0 LUFS\n\n  True peak:\n    Peak:       -3.2 dBFS\n"
       ]
     },
     "project.same_rate_mono": {

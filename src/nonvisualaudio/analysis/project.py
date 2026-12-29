@@ -95,6 +95,7 @@ def _measure_combined_streaming(
     decode_channels: int,
     total_duration: float,
     mixed_input_channels: list[int] | None = None,
+    resample_inputs: bool = False,
     on_progress: Callable[[int], None] | None = None,
     cancel: Cancellation | None = None,
 ) -> tuple[LoudnessMetrics, DynamicsMetrics, SpectrumMetrics, StereoMetrics]:
@@ -102,14 +103,13 @@ def _measure_combined_streaming(
 
     The filter graph joins all inputs with ``concat`` and splits the
     result: one branch runs ``ebur128`` (the same graph the previous
-    loudness-only concat pass used, so the R128 numbers are unchanged),
-    the other leaves ffmpeg as f32le PCM on stdout — resampled to
-    ``target_rate`` and mixed down to ``decode_channels`` channels by
-    the output options — and is routed chunk-wise into the Phase 1
-    streamers. ``decode_channels`` must be 2 only when *every* track is
-    stereo; a mixed mono/stereo project has no meaningful combined
-    stereo image, and passing 1 keeps the stereo streamer unfed so it
-    finalizes to the is_stereo=False sentinel.
+    loudness-only concat pass used), the other leaves ffmpeg as f32le
+    PCM on stdout — at ``target_rate`` and mixed down to
+    ``decode_channels`` channels by the output options — and is routed
+    chunk-wise into the Phase 1 streamers. ``decode_channels`` must be 2
+    only when *every* track is stereo; a mixed mono/stereo project has no
+    meaningful combined stereo image, and passing 1 keeps the stereo
+    streamer unfed so it finalizes to the is_stereo=False sentinel.
 
     ``mixed_input_channels`` — the per-input channel counts, supplied
     only for a *mixed* mono/stereo project. Without it, ffmpeg's
@@ -123,6 +123,14 @@ def _measure_combined_streaming(
     "virtual bounce" a DAW produces for a centre-panned mono track at
     0 dB pan law — and the PCM branch takes the explicit (L+R)/2 mean,
     matching the single-file decoder convention exactly.
+
+    ``resample_inputs`` must be True when the inputs differ in sample
+    rate. ``concat`` otherwise converts every input to the FIRST input's
+    rate, which permanently band-limits later tracks behind a low-rate
+    opener; the output's ``-ar`` comes too late to restore them and does
+    not reach the ebur128 branch at all. Each input is therefore brought
+    to ``target_rate`` before the concat. Same-rate projects leave it
+    False and keep their filter graph free of an explicit resampler.
 
     ``on_progress`` — if given — receives 0..100 derived from the
     ebur128 ``t:`` markers against ``total_duration``.
@@ -149,33 +157,37 @@ def _measure_combined_streaming(
     inputs: list[str] = []
     for p in paths:
         inputs.extend(["-i", str(p)])
+    prefilters: list[str] = []
+    sources = [f"[{i}:a]" for i in range(n)]
+    if resample_inputs:
+        for i, source in enumerate(sources):
+            prefilters.append(f"{source}aresample={target_rate}[r{i}]")
+            sources[i] = f"[r{i}]"
     if mixed_input_channels is not None:
         # Mixed mono/stereo: normalise every input to stereo BEFORE the
         # concat so no implicit layout conversion happens, then take the
         # explicit (L+R)/2 mean on the PCM branch. ebur128 measures the
         # same L=R virtual bounce.
-        prefilters: list[str] = []
-        chain_parts: list[str] = []
         for i, ch in enumerate(mixed_input_channels):
             if ch == 1:
-                prefilters.append(f"[{i}:a]pan=stereo|c0=c0|c1=c0[u{i}]")
-                chain_parts.append(f"[u{i}]")
-            else:
-                chain_parts.append(f"[{i}:a]")
+                prefilters.append(f"{sources[i]}pan=stereo|c0=c0|c1=c0[u{i}]")
+                sources[i] = f"[u{i}]"
         filter_graph = ";".join(
             prefilters
             + [
-                f"{''.join(chain_parts)}concat=n={n}:v=0:a=1,"
+                f"{''.join(sources)}concat=n={n}:v=0:a=1,"
                 "asplit=2[pcm0][ana]",
                 "[ana]ebur128=peak=true:metadata=1:framelog=info[loud]",
                 "[pcm0]pan=mono|c0=0.5*c0+0.5*c1[pcm]",
             ]
         )
     else:
-        chain_inputs = "".join(f"[{i}:a]" for i in range(n))
-        filter_graph = (
-            f"{chain_inputs}concat=n={n}:v=0:a=1,asplit=2[pcm][ana];"
-            "[ana]ebur128=peak=true:metadata=1:framelog=info[loud]"
+        filter_graph = ";".join(
+            prefilters
+            + [
+                f"{''.join(sources)}concat=n={n}:v=0:a=1,asplit=2[pcm][ana]",
+                "[ana]ebur128=peak=true:metadata=1:framelog=info[loud]",
+            ]
         )
     args = [
         find_ffmpeg(),
@@ -345,7 +357,8 @@ def analyze_project(
     # The common rate is the highest sample rate among the inputs, so we
     # don't accidentally band-limit a 96 kHz track down to 44.1 kHz when
     # one of the inputs happens to be at 44.1.
-    target_rate = max(fr.file_info.sample_rate for fr in file_results)
+    sample_rates = {fr.file_info.sample_rate for fr in file_results}
+    target_rate = max(sample_rates)
     channel_counts = {fr.file_info.channels for fr in file_results}
     project_channels = (
         next(iter(channel_counts)) if len(channel_counts) == 1 else 0
@@ -388,6 +401,7 @@ def analyze_project(
                     if channel_counts == {1, 2}
                     else None
                 ),
+                resample_inputs=len(sample_rates) > 1,
                 total_duration=total_duration,
                 on_progress=_on_combined_progress,
                 cancel=cancel,

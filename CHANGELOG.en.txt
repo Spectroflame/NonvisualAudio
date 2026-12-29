@@ -1,3 +1,22 @@
+NONVISUALAUDIO — VERSION 3.0.0 (not yet released)
+
+Bug fixes
+
+- Project mode with mixed sample rates: files are now converted to the
+  highest sample rate in the project before they are joined. Previously,
+  high frequencies were lost when a lower sample rate came first.
+- 16-bit files with mixed sample rates: loud peaks are no longer
+  clipped during conversion. The crest factor and dynamic range score
+  can therefore be higher now.
+
+Note on older reports
+
+- Overall values of projects (and reference projects) with mixed sample
+  rates are not directly comparable with older reports – analyze again
+  if needed. Individual results and projects with a single sample rate
+  are not affected.
+
+
 NONVISUALAUDIO — VERSION 2.2.0
 
 This update adds material-aware speech analysis and greatly reduces

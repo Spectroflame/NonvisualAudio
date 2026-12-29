@@ -1,3 +1,23 @@
+NONVISUALAUDIO — VERSION 3.0.0 (noch nicht veröffentlicht)
+
+Fehlerbehebungen
+
+- Projektmodus mit gemischten Abtastraten: Dateien werden vor dem
+  Zusammenfügen jetzt auf die höchste Abtastrate des Projekts
+  umgerechnet. Zuvor gingen Höhen verloren, wenn eine niedrigere
+  Abtastrate zuerst kam.
+- 16-Bit-Dateien bei gemischten Abtastraten: Laute Spitzen werden beim
+  Umrechnen nicht mehr gekappt. Crest-Faktor und Dynamik-Score können
+  deshalb jetzt höher ausfallen.
+
+Hinweis zu älteren Berichten
+
+- Gesamtwerte von Projekten (und Referenz-Projekten) mit gemischten
+  Abtastraten sind nicht direkt mit älteren Berichten vergleichbar –
+  bei Bedarf neu analysieren. Einzelergebnisse und Projekte mit
+  einheitlicher Abtastrate sind nicht betroffen.
+
+
 NONVISUALAUDIO — VERSION 2.2.0
 
 Dieses Update erweitert die Analyse um Materialprofile für Sprache und
